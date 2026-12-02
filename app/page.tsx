@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button, TextLink } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
-import { ArcMark, ClockIcon, MapPinIcon } from "@/components/icons";
-import { classes, schedule, testimonials } from "@/lib/content";
+import { Mandala, OrchidLine } from "@/components/motifs";
+import { ArcMark, ArrowIcon, ClockIcon, MapPinIcon } from "@/components/icons";
+import { classes, schedule, tallerActual, testimonials } from "@/lib/content";
 import { contact, site } from "@/lib/site";
 
 export default function HomePage() {
@@ -19,7 +20,7 @@ export default function HomePage() {
             recta atravesando el párrafo en pantallas medianas. */}
         <div
           aria-hidden
-          className="veil pointer-events-none absolute -right-1/4 -top-16 -z-10 h-[34rem] w-[34rem] bg-sage-veil sm:h-[42rem] sm:w-[42rem] lg:-right-40 lg:h-[52rem] lg:w-[52rem]"
+          className="veil pointer-events-none absolute -right-1/4 -top-16 -z-10 h-[34rem] w-[34rem] bg-leaf-veil sm:h-[42rem] sm:w-[42rem] lg:-right-40 lg:h-[52rem] lg:w-[52rem]"
         />
 
         <Container size="wide">
@@ -33,7 +34,7 @@ export default function HomePage() {
                 <Reveal as="span" className="block">
                   Respira.
                 </Reveal>
-                <Reveal as="span" delay={110} className="block italic text-terra-deep">
+                <Reveal as="span" delay={110} className="block italic text-orchid-deep">
                   Muévete.
                 </Reveal>
                 <Reveal as="span" delay={220} className="block">
@@ -66,22 +67,43 @@ export default function HomePage() {
                 ].map(({ icon: Icon, text }) => (
                   <span
                     key={text}
-                    className="flex items-center gap-2.5 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-sage-deep"
+                    className="flex items-center gap-2.5 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-leaf-deep"
                   >
                     <Icon className="h-4 w-4 shrink-0" />
                     {text}
                   </span>
                 ))}
               </Reveal>
+
+              {/* Aviso del taller: una línea con filete azul (la firma del taller),
+                  no una banda. Se enciende con `tallerActual.mostrarPromoEnInicio`. */}
+              {tallerActual.activo && tallerActual.mostrarPromoEnInicio && (
+                <Reveal delay={640} className="mt-10">
+                  <Link
+                    href="/taller"
+                    className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-azure/35 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-azure hover:bg-azure-veil"
+                  >
+                    <span className="shrink-0 rounded-full bg-azure-deep px-3 py-1.5 font-sans text-[0.6rem] font-medium uppercase tracking-[0.2em] text-white">
+                      Taller
+                    </span>
+                    <span className="text-sm leading-snug text-bark">{tallerActual.textoPromo}</span>
+                    <ArrowIcon className="h-4 w-4 shrink-0 text-azure-deep transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                  </Link>
+                </Reveal>
+              )}
             </div>
 
             <div className="lg:col-span-5">
               {/* En tablet la foto pasa a apaisada y ocupa todo el ancho: a 768px
-                  una vertical centrada dejaba media pantalla vacía. */}
+                  una vertical centrada dejaba media pantalla vacía. El encuadre
+                  baja al 68% para que en 16:10 entren la cabeza y las piernas. */}
               <PhotoSlot
-                caption="Retrato de Maylen en el estudio, luz natural lateral, mirada tranquila"
+                caption="Maylen meditando bajo un árbol, luz natural — vertical 3:4"
+                src="/fotos/hero.webp"
+                alt="Maylen meditando sentada en el césped bajo un árbol, con los ojos cerrados y el rostro hacia la luz"
+                position="object-[50%_68%]"
                 ratio="aspect-[4/5] md:aspect-[16/10] lg:aspect-[3/4]"
-                tone="sage"
+                tone="leaf"
                 delay={260}
                 priority
                 sizes="(max-width: 1024px) 100vw, 40vw"
@@ -93,10 +115,17 @@ export default function HomePage() {
       </section>
 
       {/* ══ BIENVENIDA ════════════════════════════════════════════════════ */}
-      <Section tone="sand" className="!pt-24 sm:!pt-32">
+      <Section tone="sand" className="relative isolate overflow-hidden !pt-24 sm:!pt-32">
+        {/* Mandala fantasma: presencia de fondo, no ilustración. Se dibuja sola
+            detrás del texto, en verde muy tenue. `isolate` crea el contexto de
+            apilado para que el `-z-10` quede sobre el fondo de la banda, no debajo. */}
+        <Mandala
+          delay={200}
+          className="absolute left-1/2 top-1/2 -z-10 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 text-leaf/[0.16] sm:h-[34rem] sm:w-[34rem]"
+        />
         <Container size="narrow">
           <Reveal className="flex justify-center">
-            <ArcMark className="h-9 w-9 text-sage" />
+            <ArcMark className="h-9 w-9 text-leaf" />
           </Reveal>
           <Reveal
             as="p"
@@ -105,7 +134,7 @@ export default function HomePage() {
           >
             No hace falta tocarse los pies ni saber respirar de una forma especial.
             Hace falta{" "}
-            <span className="italic text-terra-deep">llegar</span>. Del resto nos
+            <span className="italic text-orchid-deep">llegar</span>. Del resto nos
             encargamos juntas, sin prisa y sin espejos.
           </Reveal>
           <Reveal delay={240} className="mt-10 flex justify-center">
@@ -127,7 +156,7 @@ export default function HomePage() {
                   <>
                     Cuatro maneras
                     <br />
-                    <span className="italic text-terra-deep">de moverse</span>
+                    <span className="italic text-orchid-deep">de moverse</span>
                   </>
                 }
                 lead="De la quietud del suelo al vuelo en pareja. Todas comparten lo mismo: progresiones claras y ninguna prisa."
@@ -148,23 +177,23 @@ export default function HomePage() {
                       href={`/clases#${klass.id}`}
                       className="group flex items-start gap-5 py-7 sm:gap-8 sm:py-9"
                     >
-                      <IndexNumber className="pt-1.5 transition-colors duration-500 group-hover:text-terra">
+                      <IndexNumber className="pt-1.5 transition-colors duration-500 group-hover:text-orchid">
                         {klass.index}
                       </IndexNumber>
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-title font-light transition-colors duration-500 group-hover:text-terra-deep">
+                        <h3 className="text-title font-light transition-colors duration-500 group-hover:text-orchid-deep">
                           {klass.name}
                         </h3>
                         <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-bark-soft">
                           {klass.tagline}
                         </p>
-                        <p className="mt-4 font-sans text-[0.66rem] font-medium uppercase tracking-[0.2em] text-sage-deep">
+                        <p className="mt-4 font-sans text-[0.66rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
                           {klass.duration} · {klass.level}
                         </p>
                       </div>
                       <span
                         aria-hidden
-                        className="mt-2 hidden font-display text-2xl font-light text-sage-deep transition-transform duration-500 ease-out group-hover:translate-x-1.5 sm:block"
+                        className="mt-2 hidden font-display text-2xl font-light text-leaf-deep transition-transform duration-500 ease-out group-hover:translate-x-1.5 sm:block"
                       >
                         →
                       </span>
@@ -195,7 +224,7 @@ export default function HomePage() {
               <>
                 Lo que cuentan
                 <br />
-                <span className="italic text-terra-deep">de la clase</span>
+                <span className="italic text-orchid-deep">de la clase</span>
               </>
             }
             align="center"
@@ -209,7 +238,7 @@ export default function HomePage() {
                   <svg
                     aria-hidden
                     viewBox="0 0 24 24"
-                    className="h-7 w-7 text-sage"
+                    className="h-7 w-7 text-leaf"
                     fill="currentColor"
                   >
                     <path d="M9.5 6C6.5 7.5 5 10 5 13v5h6v-6H8c0-2 .8-3.4 2.4-4.3L9.5 6Zm9 0C15.5 7.5 14 10 14 13v5h6v-6h-3c0-2 .8-3.4 2.4-4.3L18.5 6Z" />
@@ -220,7 +249,7 @@ export default function HomePage() {
                   <figcaption className="mt-7">
                     <Rule delay={index * 90 + 120} className="max-w-16" />
                     <p className="mt-5 font-sans text-sm font-medium text-bark">{item.name}</p>
-                    <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.2em] text-sage-deep">
+                    <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
                       {item.detail}
                     </p>
                   </figcaption>
@@ -232,18 +261,20 @@ export default function HomePage() {
       </Section>
 
       {/* ══ HORARIOS ══════════════════════════════════════════════════════
-          Orientativo a propósito: el horario real se cierra por WhatsApp. */}
-      <Section tone="veil">
+          Orientativo a propósito: el horario real se cierra por WhatsApp.
+          Banda azul: el acento secundario entra aquí, una vez, con calma. */}
+      <Section tone="azure">
         <Container size="wide">
           <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-16">
             <div className="lg:col-span-5">
               <SectionHeading
                 eyebrow="Cuándo"
+                tone="azure"
                 title={
                   <>
                     Un horario que
                     <br />
-                    <span className="italic text-terra-deep">se adapta</span>
+                    <span className="italic text-orchid-deep">se adapta</span>
                   </>
                 }
                 lead="Estas son las franjas habituales, no un calendario cerrado. Si ninguna te sirve, escríbeme y buscamos una que sí."
@@ -264,7 +295,7 @@ export default function HomePage() {
                     >
                       <dt className="font-display text-xl font-light text-bark sm:text-2xl">
                         {slot.days}
-                        <span className="ml-3 font-sans text-[0.62rem] font-medium uppercase tracking-[0.2em] text-sage-deep">
+                        <span className="ml-3 font-sans text-[0.62rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
                           {slot.note}
                         </span>
                       </dt>
@@ -282,7 +313,13 @@ export default function HomePage() {
       </Section>
 
       {/* ══ CIERRE ════════════════════════════════════════════════════════ */}
-      <Section tone="bark">
+      <Section tone="bark" className="relative isolate overflow-hidden">
+        {/* Orquídea de una línea, descolgada en una esquina: el gesto floral
+            sobre el fondo oscuro, en orquídea claro y muy tenue. */}
+        <OrchidLine
+          delay={200}
+          className="absolute -right-8 bottom-6 -z-10 h-[20rem] w-[14rem] text-orchid-light/40 sm:right-6 sm:h-[24rem] lg:right-20"
+        />
         <Container size="narrow" className="text-center">
           <Eyebrow tone="light" className="justify-center">
             Primer paso
@@ -290,7 +327,7 @@ export default function HomePage() {
           <Reveal as="h2" delay={100} className="mt-8 text-display font-light">
             La primera clase
             <br />
-            <span className="italic text-terra-light">no compromete a nada</span>
+            <span className="italic text-orchid-light">no compromete a nada</span>
           </Reveal>
           <Reveal as="p" delay={200} className="mx-auto mt-7 max-w-[46ch] text-lead font-light text-sand/80">
             Escríbeme y me cuentas cómo está tu cuerpo, qué te gustaría probar y

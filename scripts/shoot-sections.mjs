@@ -18,7 +18,7 @@ const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
 };
 
-const ROUTES = { home: "/", clases: "/clases", "sobre-maylen": "/sobre-maylen", contacto: "/contacto" };
+const ROUTES = { home: "/", clases: "/clases", taller: "/taller", "sobre-maylen": "/sobre-maylen", contacto: "/contacto" };
 
 const [slug = "home", vpName = "mobile"] = process.argv.slice(2);
 const vp = VIEWPORTS[vpName];

@@ -1,3 +1,5 @@
+import { tallerActual } from "./content";
+
 /**
  * ─────────────────────────────────────────────────────────────────────────
  *  SITE CONFIG — single source of truth for every real-world detail.
@@ -42,9 +44,12 @@ export const contact = {
 export const whatsappUrl = (message = "Hola Maylen, me gustaría saber más sobre tus clases.") =>
   `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
+/* /taller sólo aparece mientras `tallerActual.activo` (lib/content.ts) sea true;
+   el filtro arrastra cabecera, pie y sitemap. */
 export const nav = [
   { href: "/", label: "Inicio" },
   { href: "/clases", label: "Clases" },
+  { href: "/taller", label: "Taller" },
   { href: "/sobre-maylen", label: "Sobre Maylen" },
   { href: "/contacto", label: "Contacto" },
-] as const;
+].filter((item) => item.href !== "/taller" || tallerActual.activo);

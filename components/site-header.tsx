@@ -84,7 +84,7 @@ export function SiteHeader() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ease-out ${
         scrolled && !open
-          ? "border-b border-sage/25 bg-sand/85 backdrop-blur-md"
+          ? "border-b border-leaf/25 bg-sand/85 backdrop-blur-md"
           : "border-b border-transparent"
       }`}
     >
@@ -95,7 +95,7 @@ export function SiteHeader() {
           className="group flex min-h-11 items-center gap-2.5 text-bark"
           aria-label={`${site.name} — ir al inicio`}
         >
-          <ArcMark className="h-6 w-6 text-sage-deep transition-transform duration-700 ease-out group-hover:-translate-y-0.5" />
+          <ArcMark className="h-6 w-6 text-leaf-deep transition-transform duration-700 ease-out group-hover:-translate-y-0.5" />
           <span className="font-display text-lg font-normal leading-none tracking-tight sm:text-xl">
             Maylen Aguedo
           </span>
@@ -109,7 +109,7 @@ export function SiteHeader() {
               href={item.href}
               aria-current={isCurrent(item.href) ? "page" : undefined}
               className={`link-draw inline-flex min-h-11 items-center font-sans text-[0.8rem] font-medium uppercase tracking-[0.18em] transition-colors duration-300 ${
-                isCurrent(item.href) ? "text-terra-deep" : "text-bark hover:text-terra-deep"
+                isCurrent(item.href) ? "text-orchid-deep" : "text-bark hover:text-orchid-deep"
               }`}
             >
               {item.label}
@@ -119,7 +119,7 @@ export function SiteHeader() {
             href={whatsappUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-terra px-6 font-sans text-[0.78rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-terra-deep"
+            className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-orchid px-6 font-sans text-[0.78rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
           >
             <WhatsAppIcon className="h-4 w-4 shrink-0" />
             Escríbeme
@@ -152,7 +152,7 @@ export function SiteHeader() {
         <nav aria-label="Principal (móvil)" className="flex-1 overflow-y-auto px-6 pt-8">
           <ul>
             {nav.map((item, index) => (
-              <li key={item.href} className="border-b border-sage/25">
+              <li key={item.href} className="border-b border-leaf/25">
                 <Link
                   href={item.href}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
@@ -160,13 +160,13 @@ export function SiteHeader() {
                 >
                   <span
                     aria-hidden
-                    className="font-sans text-[0.62rem] font-medium uppercase tracking-[0.24em] text-sage-deep"
+                    className="font-sans text-[0.62rem] font-medium uppercase tracking-[0.24em] text-leaf-deep"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span
                     className={`font-display text-3xl font-light ${
-                      isCurrent(item.href) ? "text-terra-deep italic" : "text-bark"
+                      isCurrent(item.href) ? "text-orchid-deep italic" : "text-bark"
                     }`}
                   >
                     {item.label}
@@ -181,12 +181,12 @@ export function SiteHeader() {
           </p>
         </nav>
 
-        <div className="border-t border-sage/25 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="border-t border-leaf/25 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <a
             href={whatsappUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-terra px-6 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-terra-deep"
+            className="flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-orchid px-6 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
           >
             <WhatsAppIcon className="h-5 w-5 shrink-0" />
             Escríbeme por WhatsApp

@@ -20,6 +20,14 @@ const workSans = Work_Sans({
   display: "swap",
 });
 
+/** Vista previa al compartir (WhatsApp, redes). Se resuelve contra `metadataBase`. */
+const ogImage = {
+  url: "/fotos/og-maylen.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Grupo de alumnos de Maylen Aguedo formando una figura de acroyoga en un parque de Arequipa",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -47,11 +55,13 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — Yoga y pilates en ${site.city}`,
     description: site.description,
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: `${site.name} — Yoga y pilates en ${site.city}`,
     description: site.description,
+    images: [ogImage.url],
   },
   robots: {
     index: true,
@@ -80,13 +90,13 @@ export default function RootLayout({
       <head>
         {/* Si el JS falla o está desactivado, el contenido se muestra igual. */}
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;clip-path:none!important;transform:none!important}[data-rule]{transform:scaleX(1)!important}[data-arch-inner]{transform:scale(1)!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;clip-path:none!important;transform:none!important}[data-rule]{transform:scaleX(1)!important}[data-draw]{stroke-dashoffset:0!important}[data-arch-inner]{transform:scale(1)!important}`}</style>
         </noscript>
       </head>
       <body className="flex min-h-full flex-col bg-sand">
         <a
           href="#contenido"
-          className="sr-only rounded-full focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-terra focus:px-5 focus:py-3 focus:font-sans focus:text-sm focus:font-medium focus:uppercase focus:tracking-[0.16em] focus:text-white"
+          className="sr-only rounded-full focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-orchid focus:px-5 focus:py-3 focus:font-sans focus:text-sm focus:font-medium focus:uppercase focus:tracking-[0.16em] focus:text-white"
         >
           Saltar al contenido
         </a>

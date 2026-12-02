@@ -109,7 +109,7 @@ export default function ContactPage() {
               <Reveal as="h1" delay={90} className="mt-8 text-display font-light">
                 Escríbeme y
                 <br />
-                <span className="italic text-terra-deep">empezamos</span>
+                <span className="italic text-orchid-deep">empezamos</span>
               </Reveal>
             </div>
             <Reveal as="p" delay={200} className="text-lead font-light text-bark-soft lg:col-span-5">
@@ -140,23 +140,24 @@ export default function ContactPage() {
                         : {})}
                       className={`group flex min-h-[5.5rem] items-center gap-5 rounded-[1.5rem] p-6 transition-colors duration-300 ease-out sm:gap-7 sm:p-8 ${
                         channel.featured
-                          ? "bg-terra text-white hover:bg-terra-deep"
-                          : "border border-sage/35 bg-sand-veil text-bark hover:border-sage/70 hover:bg-sage-veil/60"
+                          ? "bg-orchid text-white hover:bg-orchid-deep"
+                          : "border border-leaf/35 bg-sand-veil text-bark hover:border-leaf/70 hover:bg-leaf-veil/60"
                       }`}
                     >
                       <Icon
                         className={`h-6 w-6 shrink-0 sm:h-7 sm:w-7 ${
-                          channel.featured ? "text-white" : "text-sage-deep"
+                          channel.featured ? "text-white" : "text-leaf-deep"
                         }`}
                       />
 
                       <div className="min-w-0 flex-1">
-                        {/* Full-strength white: at 11px, white/75 on terracotta
-                            falls to 3.43:1 and misses AA. Hierarchy comes from
-                            size and tracking instead of opacity. */}
+                        {/* Full-strength white on orchid: translucent white on a
+                            fill never clears AA at 11px (white/75 measured 3.43:1
+                            on the old accent). Hierarchy comes from size and
+                            tracking instead of opacity. */}
                         <p
                           className={`font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] ${
-                            channel.featured ? "text-white" : "text-sage-deep"
+                            channel.featured ? "text-white" : "text-leaf-deep"
                           }`}
                         >
                           {channel.label}
@@ -181,7 +182,7 @@ export default function ContactPage() {
 
                       <ArrowIcon
                         className={`h-5 w-5 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1.5 ${
-                          channel.featured ? "text-white" : "text-sage"
+                          channel.featured ? "text-white" : "text-leaf"
                         }`}
                       />
                     </a>
@@ -202,7 +203,7 @@ export default function ContactPage() {
               <>
                 Tres mensajes
                 <br />
-                <span className="italic text-terra-deep">y ya estás dentro</span>
+                <span className="italic text-orchid-deep">y ya estás dentro</span>
               </>
             }
           />
@@ -228,9 +229,11 @@ export default function ContactPage() {
           <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-16">
             <div className="lg:col-span-5">
               <PhotoSlot
-                caption="El estudio de casa: esterillas, planta y luz de ventana — horizontal 4:3"
+                caption="El grupo en una figura de acroyoga, en el parque — horizontal 4:3"
+                src="/fotos/estudio.webp"
+                alt="Un grupo de alumnos forma una figura de acroyoga en el parque: tres de pie sobre los muslos de sus compañeros"
                 ratio="aspect-[4/3]"
-                tone="sage"
+                tone="leaf"
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="mx-auto max-w-lg lg:max-w-none"
               />
@@ -243,7 +246,7 @@ export default function ContactPage() {
                   <>
                     Una casa,
                     <br />
-                    <span className="italic text-terra-deep">no un gimnasio</span>
+                    <span className="italic text-orchid-deep">no un gimnasio</span>
                   </>
                 }
                 lead={`El estudio está en ${contact.neighbourhood}. Comparto la dirección exacta por WhatsApp cuando confirmamos la clase — es mi casa, y prefiero que sea así.`}
@@ -252,9 +255,9 @@ export default function ContactPage() {
               <dl className="mt-12">
                 <Rule />
                 <Reveal delay={60} className="flex items-start gap-4 py-6">
-                  <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-sage" />
+                  <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
                   <div>
-                    <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-sage-deep">
+                    <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
                       Dónde
                     </dt>
                     <dd className="mt-1.5 text-bark">
@@ -268,9 +271,9 @@ export default function ContactPage() {
 
                 <Rule delay={100} />
                 <Reveal delay={160} className="flex items-start gap-4 py-6">
-                  <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-sage" />
+                  <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
                   <div>
-                    <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-sage-deep">
+                    <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
                       Cuándo
                     </dt>
                     <dd className="mt-2 space-y-1 text-sm text-bark">
@@ -298,7 +301,7 @@ export default function ContactPage() {
           <Reveal as="h2" delay={100} className="mt-8 text-display font-light">
             Da igual desde
             <br />
-            <span className="italic text-terra-light">dónde empieces</span>
+            <span className="italic text-orchid-light">dónde empieces</span>
           </Reveal>
           <Reveal as="p" delay={200} className="mx-auto mt-7 max-w-[44ch] text-lead font-light text-sand/80">
             Todo el mundo tuvo una primera clase en la que no sabía nada. La tuya puede
@@ -309,7 +312,7 @@ export default function ContactPage() {
               href={whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-terra px-8 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-terra-deep"
+              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-orchid px-8 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
             >
               <WhatsAppIcon className="h-5 w-5 shrink-0" />
               Escríbeme por WhatsApp

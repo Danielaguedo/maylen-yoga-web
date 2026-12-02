@@ -21,7 +21,7 @@ import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3001";
 
-const ROUTES = ["/", "/clases", "/sobre-maylen", "/contacto"];
+const ROUTES = ["/", "/clases", "/taller", "/sobre-maylen", "/contacto"];
 const VIEWPORTS = [
   { name: "mobile", width: 375, height: 812 },
   { name: "tablet", width: 768, height: 1024 },

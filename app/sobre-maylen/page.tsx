@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
+import { Mandala } from "@/components/motifs";
 import { ArcMark } from "@/components/icons";
 import { principles, training } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -27,9 +28,11 @@ export default function AboutPage() {
           <div className="grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-16">
             <div className="lg:col-span-5 lg:order-2">
               <PhotoSlot
-                caption="Retrato de Maylen — medio cuerpo, sonrisa natural, fondo del estudio desenfocado"
+                caption="Maylen acompañando una postura invertida — vertical 4:5"
+                src="/fotos/sobre-maylen.webp"
+                alt="Maylen sonríe mientras sostiene las piernas de una alumna en una postura invertida sobre la esterilla, en el parque"
                 ratio="aspect-[4/5]"
-                tone="terra"
+                tone="orchid"
                 priority
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="mx-auto max-w-md lg:max-w-none"
@@ -41,7 +44,7 @@ export default function AboutPage() {
               <Reveal as="h1" delay={90} className="mt-8 text-display font-light">
                 Maylen
                 <br />
-                <span className="italic text-terra-deep">Aguedo</span>
+                <span className="italic text-orchid-deep">Aguedo</span>
               </Reveal>
               <Reveal
                 as="p"
@@ -91,7 +94,7 @@ export default function AboutPage() {
           <Reveal
             as="blockquote"
             delay={300}
-            className="mt-14 border-l border-sage/50 pl-7 font-display text-2xl font-light italic leading-[1.5] text-bark sm:text-[1.75rem]"
+            className="mt-14 border-l border-leaf/50 pl-7 font-display text-2xl font-light italic leading-[1.5] text-bark sm:text-[1.75rem]"
           >
             Enseño para que la clase te sirva el martes por la tarde, cuando cargues las
             bolsas o te agaches a atarte los zapatos. Lo demás es decoración.
@@ -100,7 +103,13 @@ export default function AboutPage() {
       </Section>
 
       {/* ══ FILOSOFÍA ═════════════════════════════════════════════════════ */}
-      <Section tone="veil">
+      <Section tone="veil" className="relative isolate overflow-hidden">
+        {/* Mandala fantasma en azul, descolgada a un lado del filete verde.
+            `isolate`: contexto de apilado para que el motivo quede sobre la banda. */}
+        <Mandala
+          delay={200}
+          className="absolute -left-24 top-10 -z-10 h-[30rem] w-[30rem] text-azure/[0.18] sm:-left-16 lg:-left-8"
+        />
         <Container size="wide">
           <SectionHeading
             eyebrow="Cómo enseño"
@@ -108,7 +117,7 @@ export default function AboutPage() {
               <>
                 Tres cosas que
                 <br />
-                <span className="italic text-terra-deep">no negocio</span>
+                <span className="italic text-orchid-deep">no negocio</span>
               </>
             }
           />
@@ -139,14 +148,16 @@ export default function AboutPage() {
                   <>
                     Formación
                     <br />
-                    <span className="italic text-terra-deep">y camino</span>
+                    <span className="italic text-orchid-deep">y camino</span>
                   </>
                 }
                 lead="Nada de esto llegó de golpe. Éstos son los años que hay detrás de la clase de hoy."
               />
               <div className="mt-12 hidden lg:block">
                 <PhotoSlot
-                  caption="Detalle: manos de Maylen ajustando una postura — horizontal 4:3"
+                  caption="Un vuelo de acroyoga acompañado — horizontal 4:3"
+                  src="/fotos/formacion.webp"
+                  alt="Una practicante en vuelo sostenida por las manos de dos compañeros, sonriendo, en el parque"
                   ratio="aspect-[4/3]"
                   tone="sand"
                   sizes="30vw"
@@ -162,7 +173,7 @@ export default function AboutPage() {
                     delay={index * 70 + 60}
                     className="flex flex-col gap-1.5 py-7 sm:flex-row sm:gap-10"
                   >
-                    <span className="font-sans text-[0.7rem] font-medium uppercase tracking-[0.22em] text-terra-deep sm:w-16 sm:shrink-0 sm:pt-2">
+                    <span className="font-sans text-[0.7rem] font-medium uppercase tracking-[0.22em] text-orchid-deep sm:w-16 sm:shrink-0 sm:pt-2">
                       {item.year}
                     </span>
                     <div className="min-w-0">
@@ -188,12 +199,12 @@ export default function AboutPage() {
       <Section tone="bark">
         <Container size="narrow" className="text-center">
           <Reveal className="flex justify-center">
-            <ArcMark className="h-9 w-9 text-sage-light" />
+            <ArcMark className="h-9 w-9 text-leaf-light" />
           </Reveal>
           <Reveal as="h2" delay={110} className="mt-9 text-display font-light">
             ¿Nos conocemos
             <br />
-            <span className="italic text-terra-light">en una clase?</span>
+            <span className="italic text-orchid-light">en una clase?</span>
           </Reveal>
           <Reveal as="p" delay={210} className="mx-auto mt-7 max-w-[44ch] text-lead font-light text-sand/80">
             Escríbeme sin compromiso. Me cuentas dónde estás y vemos juntas por dónde

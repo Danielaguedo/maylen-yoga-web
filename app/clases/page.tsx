@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/clases" },
 };
 
-const tones = ["sage", "terra", "dusk", "sand"] as const;
+const tones = ["leaf", "orchid", "dusk", "sand"] as const;
 
 export default function ClassesPage() {
   return (
@@ -27,7 +27,7 @@ export default function ClassesPage() {
               <Reveal as="h1" delay={90} className="mt-8 text-display font-light">
                 Cuatro prácticas,
                 <br />
-                <span className="italic text-terra-deep">un mismo cuidado</span>
+                <span className="italic text-orchid-deep">un mismo cuidado</span>
               </Reveal>
             </div>
             <Reveal
@@ -65,6 +65,8 @@ export default function ClassesPage() {
                   >
                     <PhotoSlot
                       caption={klass.photo}
+                      src={klass.src}
+                      alt={klass.alt}
                       ratio={klass.aspect}
                       tone={tones[index]}
                       delay={60}
@@ -76,8 +78,8 @@ export default function ClassesPage() {
                   <div className={`lg:col-span-6 ${flipped ? "lg:order-1 lg:col-start-1" : "lg:col-start-7"}`}>
                     <Reveal className="flex items-center gap-4">
                       <IndexNumber>{klass.index}</IndexNumber>
-                      <span aria-hidden className="h-px w-10 bg-sage/50" />
-                      <span className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-sage-deep">
+                      <span aria-hidden className="h-px w-10 bg-leaf/50" />
+                      <span className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
                         {klass.duration}
                       </span>
                     </Reveal>
@@ -89,7 +91,7 @@ export default function ClassesPage() {
                     <Reveal
                       as="p"
                       delay={140}
-                      className="mt-3 font-display text-xl font-light italic text-terra-deep sm:text-2xl"
+                      className="mt-3 font-display text-xl font-light italic text-orchid-deep sm:text-2xl"
                     >
                       {klass.tagline}
                     </Reveal>
@@ -106,7 +108,7 @@ export default function ClassesPage() {
                             delay={300 + pointIndex * 60}
                             className="flex items-center gap-3.5 py-3.5"
                           >
-                            <ArcMark className="h-4 w-4 shrink-0 text-sage" />
+                            <ArcMark className="h-4 w-4 shrink-0 text-leaf" />
                             <span className="text-sm text-bark">{point}</span>
                           </Reveal>
                         </li>
@@ -138,7 +140,7 @@ export default function ClassesPage() {
               <>
                 En grupo pequeño
                 <br />
-                <span className="italic text-terra-deep">o sólo para ti</span>
+                <span className="italic text-orchid-deep">o sólo para ti</span>
               </>
             }
             lead="La misma profesora y el mismo cuidado; cambia la compañía y el ritmo."
@@ -152,9 +154,9 @@ export default function ClassesPage() {
                 key={format.id}
                 delay={index * 110}
                 as="article"
-                className="flex flex-col rounded-[1.75rem] border border-sage/35 bg-sand-veil p-8 sm:p-10"
+                className="flex flex-col rounded-[1.75rem] border border-leaf/35 bg-sand-veil p-8 sm:p-10"
               >
-                <p className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-sage-deep">
+                <p className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
                   {format.subtitle}
                 </p>
                 <h3 className="mt-4 text-title font-light">{format.name}</h3>
@@ -165,14 +167,14 @@ export default function ClassesPage() {
                     <li key={point} className="flex items-start gap-3.5">
                       <span
                         aria-hidden
-                        className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-terra"
+                        className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-orchid"
                       />
                       <span className="text-sm leading-relaxed text-bark">{point}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="mt-9 flex items-baseline gap-2.5 border-t border-sage/35 pt-7">
+                <div className="mt-9 flex items-baseline gap-2.5 border-t border-leaf/35 pt-7">
                   <span className="font-display text-3xl font-light lining-nums text-bark">
                     {format.price}
                   </span>
@@ -197,7 +199,7 @@ export default function ClassesPage() {
                   <>
                     Precios
                     <br />
-                    <span className="italic text-terra-deep">claros</span>
+                    <span className="italic text-orchid-deep">claros</span>
                   </>
                 }
                 lead="Sin matrícula, sin permanencia y sin cuotas mensuales. Se paga por lo que se practica."
@@ -217,11 +219,11 @@ export default function ClassesPage() {
                         <dt className="font-display text-xl font-light text-bark sm:text-2xl">
                           {rate.label}
                         </dt>
-                        <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-sage-deep">
+                        <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-leaf-deep">
                           {rate.detail}
                         </p>
                       </div>
-                      <dd className="font-display text-2xl font-light lining-nums text-terra-deep">
+                      <dd className="font-display text-2xl font-light lining-nums text-orchid-deep">
                         {rate.price}
                       </dd>
                     </Reveal>

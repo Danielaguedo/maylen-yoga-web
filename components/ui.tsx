@@ -29,13 +29,14 @@ export function Section({
   children: ReactNode;
   className?: string;
   id?: string;
-  tone?: "sand" | "deep" | "veil" | "bark";
+  tone?: "sand" | "deep" | "veil" | "azure" | "bark";
   as?: "section" | "div";
 }) {
   const tones = {
     sand: "bg-sand text-bark",
     deep: "bg-sand-deep text-bark",
-    veil: "bg-sage-veil text-bark",
+    veil: "bg-leaf-veil text-bark", // green tint band
+    azure: "bg-azure-veil text-bark", // blue tint band — the secondary voice
     bark: "bg-bark text-sand",
   } as const;
 
@@ -58,22 +59,24 @@ export function Section({
  */
 export function Eyebrow({
   children,
-  tone = "sage",
+  tone = "leaf",
   className = "",
   delay = 0,
 }: {
   children: ReactNode;
-  tone?: "sage" | "terra" | "light";
+  tone?: "leaf" | "orchid" | "azure" | "light";
   className?: string;
   delay?: number;
 }) {
   const colour =
-    tone === "terra"
-      ? "text-terra-deep"
-      : tone === "light"
-        ? "text-sage-light"
-        : "text-sage-deep";
-  const dash = tone === "light" ? "bg-sage-light/60" : "bg-current/45";
+    tone === "orchid"
+      ? "text-orchid-deep"
+      : tone === "azure"
+        ? "text-azure-deep"
+        : tone === "light"
+          ? "text-leaf-light"
+          : "text-leaf-deep";
+  const dash = tone === "light" ? "bg-leaf-light/60" : "bg-current/45";
 
   return (
     <Reveal delay={delay} className={`flex items-center gap-3 ${colour} ${className}`}>
@@ -90,19 +93,20 @@ export function SectionHeading({
   eyebrow,
   title,
   lead,
-  tone = "sage",
+  tone = "leaf",
   align = "left",
   className = "",
 }: {
   eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
-  tone?: "sage" | "terra" | "light";
+  tone?: "leaf" | "orchid" | "azure" | "light";
   align?: "left" | "center";
   className?: string;
 }) {
   const centred = align === "center";
   const leadColour = tone === "light" ? "text-sand/75" : "text-bark-soft";
+  const ruleTone = tone === "light" ? "light" : tone === "azure" ? "azure" : "leaf";
 
   return (
     <div className={`${centred ? "flex flex-col items-center text-center" : ""} ${className}`}>
@@ -119,7 +123,7 @@ export function SectionHeading({
           {lead}
         </Reveal>
       )}
-      <Rule delay={220} className={`mt-10 ${centred ? "max-w-24" : "max-w-32"}`} tone={tone === "light" ? "light" : "sage"} />
+      <Rule delay={220} className={`mt-10 ${centred ? "max-w-24" : "max-w-32"}`} tone={ruleTone} />
     </div>
   );
 }
@@ -129,7 +133,7 @@ export function IndexNumber({ children, className = "" }: { children: ReactNode;
   return (
     <span
       aria-hidden
-      className={`font-display text-2xl font-light leading-none text-terra-deep sm:text-3xl ${className}`}
+      className={`font-display text-2xl font-light leading-none text-orchid-deep sm:text-3xl ${className}`}
     >
       {children}
     </span>
@@ -163,9 +167,9 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const variants = {
-    solid: "bg-terra text-white hover:bg-terra-deep",
+    solid: "bg-orchid text-white hover:bg-orchid-deep",
     outline: "border border-bark/25 text-bark hover:border-bark/60 hover:bg-bark/[0.04]",
-    ghost: "text-bark hover:text-terra-deep",
+    ghost: "text-bark hover:text-orchid-deep",
     light: "border border-sand/30 text-sand hover:border-sand/70 hover:bg-sand/10",
   } as const;
 
@@ -215,7 +219,7 @@ export function TextLink({
 }) {
   /* inline-flex + min-h-11 keeps the hit area at 44px without changing how the
      underline sits against the text. */
-  const classes = `link-draw inline-flex min-h-11 items-center font-sans text-sm font-medium uppercase tracking-[0.16em] text-terra-deep transition-colors duration-300 hover:text-bark ${className}`;
+  const classes = `link-draw inline-flex min-h-11 items-center font-sans text-sm font-medium uppercase tracking-[0.16em] text-orchid-deep transition-colors duration-300 hover:text-bark ${className}`;
 
   if (external) {
     return (

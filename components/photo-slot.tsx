@@ -25,8 +25,13 @@ type PhotoSlotProps = {
   /** Ruta de la imagen real. Cuando existe, el marcador desaparece. */
   src?: string;
   alt?: string;
-  /** `priority` sólo para la imagen del hero (LCP). */
+  /** `priority` sólo para la imagen del hero (LCP). Se pasa como `preload` (Next 16). */
   priority?: boolean;
+  /**
+   * Encuadre de la foto dentro del marco, p. ej. "object-[50%_68%]". Útil
+   * cuando el marco cambia de proporción entre tamaños y recorta la cabeza.
+   */
+  position?: string;
   /** Pista de tamaño para next/image. */
   sizes?: string;
   /** Variación del marcador, para que dos huecos vecinos no se repitan. */
@@ -34,7 +39,7 @@ type PhotoSlotProps = {
   delay?: number;
 };
 
-type Tone = "sage" | "terra" | "sand" | "dusk";
+type Tone = "leaf" | "orchid" | "sand" | "dusk";
 
 /**
  * Cada tono cambia la dirección del degradado, no sólo el color: con cuatro
@@ -42,12 +47,12 @@ type Tone = "sage" | "terra" | "sand" | "dusk";
  * la página parecía cuatro cajas vacías iguales.
  */
 const tones: Record<Tone, { field: string; mark: string }> = {
-  sage: {
-    field: "bg-gradient-to-br from-sage-veil via-sand-deep to-sage/45",
+  leaf: {
+    field: "bg-gradient-to-br from-leaf-veil via-sand-deep to-leaf/45",
     mark: "w-1/3 -translate-y-[58%]",
   },
-  terra: {
-    field: "bg-gradient-to-tl from-terra/25 via-sand-veil to-sand-deep",
+  orchid: {
+    field: "bg-gradient-to-tl from-orchid/25 via-sand-veil to-sand-deep",
     mark: "w-1/4 -translate-y-[72%]",
   },
   sand: {
@@ -55,7 +60,7 @@ const tones: Record<Tone, { field: string; mark: string }> = {
     mark: "w-2/5 -translate-y-[48%]",
   },
   dusk: {
-    field: "bg-gradient-to-bl from-sage/35 via-sand-veil to-terra/18",
+    field: "bg-gradient-to-bl from-leaf/35 via-sand-veil to-orchid/18",
     mark: "w-[30%] -translate-y-[64%]",
   },
 };
@@ -67,8 +72,9 @@ export function PhotoSlot({
   src,
   alt,
   priority = false,
+  position = "object-center",
   sizes = "(max-width: 768px) 100vw, 45vw",
-  tone = "sage",
+  tone = "leaf",
   delay = 0,
 }: PhotoSlotProps) {
   return (
@@ -79,9 +85,9 @@ export function PhotoSlot({
             src={src}
             alt={alt ?? caption}
             fill
-            priority={priority}
+            preload={priority}
             sizes={sizes}
-            className="object-cover"
+            className={`object-cover ${position}`}
             data-arch-inner
           />
         ) : (
@@ -92,7 +98,7 @@ export function PhotoSlot({
       {/* Hairline echo of the arch, offset — a quiet second contour. */}
       <div
         aria-hidden
-        className="arch pointer-events-none absolute -inset-2 -z-10 border border-sage/30 sm:-inset-3"
+        className="arch pointer-events-none absolute -inset-2 -z-10 border border-leaf/30 sm:-inset-3"
       />
     </Reveal>
   );

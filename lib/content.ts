@@ -21,8 +21,11 @@ export type ClassKind = {
   highlights: readonly string[];
   level: string;
   duration: string;
-  /** Descripción de la foto que irá en este hueco */
+  /** Descripción de la foto de este hueco (se ve sólo si falta `src`) */
   photo: string;
+  /** Foto real, en /public/fotos/ */
+  src: string;
+  alt: string;
   /**
    * Proporción del hueco. DEBE coincidir con la orientación descrita en
    * `photo`: si el pie dice "horizontal 4:3" y el marco es vertical, la página
@@ -42,7 +45,9 @@ export const classes: readonly ClassKind[] = [
     highlights: ["Progresiones desde cero", "Trabajo de base y volante", "Confianza y comunicación"],
     level: "Todos los niveles · con progresiones",
     duration: "75 min",
-    photo: "Maylen sosteniendo a una alumna en un vuelo bajo — plano entero, vertical 3:4",
+    photo: "Vuelo bajo en grupo, al aire libre — plano entero, vertical 3:4",
+    src: "/fotos/clase-acroyoga.webp",
+    alt: "Una practicante en vuelo sobre los pies de su compañero mientras otras dos personas la acompañan, en el césped del parque",
     aspect: "aspect-[3/4]",
   },
   {
@@ -55,7 +60,9 @@ export const classes: readonly ClassKind[] = [
     highlights: ["Fuerza profunda de centro", "Cuidado de espalda y postura", "Ritmo controlado, sin impacto"],
     level: "Adaptable · apto para adultos mayores",
     duration: "60 min",
-    photo: "Detalle de manos y colchoneta en luz lateral cálida — horizontal 4:3",
+    photo: "Alumnos en plancha sobre sus esterillas, en el parque — horizontal 4:3",
+    src: "/fotos/clase-pilates.webp",
+    alt: "Alumnos en posición de plancha sobre esterillas rosas, en el césped bajo los árboles",
     aspect: "aspect-[4/3]",
   },
   {
@@ -68,7 +75,9 @@ export const classes: readonly ClassKind[] = [
     highlights: ["Secuencias fluidas", "Trabajo cardiovascular suave", "Cierre en meditación guiada"],
     level: "Intermedio · se ofrecen variantes",
     duration: "75 min",
-    photo: "Maylen en transición de saludo al sol, contraluz de ventana — vertical 3:4",
+    photo: "Práctica sentada con los brazos en alto, frente a frente — vertical 3:4",
+    src: "/fotos/clase-vinyasa.webp",
+    alt: "Dos practicantes sentadas en sus esterillas sobre el césped, frente a frente, con los brazos en alto",
     aspect: "aspect-[3/4]",
   },
   {
@@ -81,8 +90,10 @@ export const classes: readonly ClassKind[] = [
     highlights: ["Vocabulario y respiración", "Posturas base sin exigencia", "Grupos muy reducidos"],
     level: "Principiantes absolutos",
     duration: "60 min",
-    photo: "Esterillas dispuestas en el estudio de casa, luz de mañana — horizontal 16:9",
-    aspect: "aspect-[16/9]",
+    photo: "Estiramiento lateral sentado, sonriendo — horizontal 4:3",
+    src: "/fotos/clase-iniciacion.webp",
+    alt: "Una practicante sonríe en un estiramiento lateral sentada en el césped, con otra en primer plano",
+    aspect: "aspect-[4/3]",
   },
 ] as const;
 
@@ -166,6 +177,52 @@ export const training = [
   { year: "2022", title: "Formación en Acroyoga", detail: "Bases, vuelos y terapéutica en pareja" },
   { year: "2023", title: "El estudio de casa", detail: "Abre el espacio propio en Arequipa." },
 ] as const;
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────
+ *  TALLER ACTUAL — todo lo que se ve en /taller y en el aviso de Inicio.
+ *
+ *  Es un taller regular de fin de semana: la fecha concreta se confirma por
+ *  WhatsApp, así la página nunca se ve vencida.
+ *
+ *  · `activo: false` quita /taller del menú, del pie y del sitemap, y la ruta
+ *    responde 404. (Los scripts de scripts/ la siguen listando.)
+ *  · `mostrarPromoEnInicio` enseña u oculta la tarjeta del taller en Inicio.
+ *  · El número de WhatsApp sale de lib/site.ts — aquí no hay datos de contacto.
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+export const tallerActual = {
+  activo: true,
+  mostrarPromoEnInicio: true,
+
+  etiqueta: "Taller abierto · al aire libre",
+  titulo: "Taller de Acroyoga al aire libre",
+  frecuencia: "Sábados",
+  proximaFecha: "Próxima fecha por confirmar por WhatsApp",
+  horario: "Hora exacta por WhatsApp",
+  precio: "S/ 10 (aporte promocional)",
+  lugar: "Parque El Maestro, Umacollo — Arequipa",
+  distrito: "Yanahuara",
+  googleMapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=Parque%20El%20Maestro%2C%20Umacollo%2C%20Arequipa",
+  cupos: "Cupos limitados",
+
+  /** Frase grande bajo el título de /taller */
+  entrada:
+    "Acroyoga desde cero, sobre el césped y al aire libre: confianza, trabajo de base y los primeros vuelos suaves — sin experiencia previa y sin necesidad de venir en pareja.",
+  descripcion:
+    "Un taller abierto, los sábados en el parque, para quien tiene curiosidad por el acroyoga y no sabe por dónde empezar. Vamos despacio: calentamiento, ejercicios de confianza y comunicación, posturas de base y un par de vuelos bajos acompañados. Nada de acrobacia de exhibición — sólo la alegría de sostener y dejarse sostener.",
+  puntos: [
+    "Sin experiencia previa — empezamos por el suelo",
+    "No necesitas pareja: se forman duplas en el taller",
+    "Esterillas y material incluidos",
+  ],
+
+  /** Texto de la tarjeta en Inicio */
+  textoPromo: "Sábados de acroyoga al aire libre en el Parque El Maestro · S/ 10",
+  /** Mensaje que se autocompleta en WhatsApp al inscribirse */
+  mensajeWhatsApp: "Hola Maylen, quiero inscribirme al Taller de Acroyoga al aire libre. ¿Cuándo es la próxima fecha?",
+} as const;
 
 /** Los tres principios que ordenan la página "Sobre Maylen". */
 export const principles = [

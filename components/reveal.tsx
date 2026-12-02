@@ -97,14 +97,20 @@ export function Reveal({
 export function Rule({
   delay = 0,
   className = "",
-  tone = "sage",
+  tone = "leaf",
 }: {
   delay?: number;
   className?: string;
-  tone?: "sage" | "bark" | "light";
+  tone?: "leaf" | "azure" | "bark" | "light";
 }) {
   const colour =
-    tone === "bark" ? "bg-bark/25" : tone === "light" ? "bg-sand/20" : "bg-sage/45";
+    tone === "bark"
+      ? "bg-bark/25"
+      : tone === "light"
+        ? "bg-sand/20"
+        : tone === "azure"
+          ? "bg-azure/45"
+          : "bg-leaf/45";
 
   return <Reveal variant="rule" delay={delay} className={`h-px w-full ${colour} ${className}`} />;
 }

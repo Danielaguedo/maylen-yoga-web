@@ -3,29 +3,39 @@
 /* ==========================================================================
    MAYLEN AGUEDO — DESIGN TOKENS
    Concept: "El aire entre las posturas" — editorial calm, hairline structure,
-   arch-framed imagery. Every colour pair below is WCAG-measured (see comments).
+   arch-framed imagery. Orchid + mandala palette: a leafy green orders the page,
+   a deep orchid purple is the single accent, a calm blue is the secondary voice,
+   all resting on the same warm cream — restraint over decoration.
+   Every colour pair below is WCAG-measured (see comments; see scripts/a11y.mjs).
    ========================================================================== */
 
 @theme {
-  /* --- Surfaces ------------------------------------------------------- */
-  --color-sand: #f7f3ec; /* page background — warm off-white           */
+  /* --- Surfaces — warm cream base (kept: the restraint is the point) -- */
+  --color-sand: #f7f3ec; /* page background — warm off-white            */
   --color-sand-veil: #fbf9f5; /* raised surface, barely there               */
   --color-sand-deep: #ede5d8; /* alternating band                           */
+  --color-sand-muted: #cabfb0; /* muted cream AS TEXT on bark  7.01:1  AA    */
 
-  /* --- Ink ------------------------------------------------------------ */
+  /* --- Ink — warm neutral, pairs with any accent (kept) -------------- */
   --color-bark: #3a312a; /* headings + body      11.49:1 on sand  AAA  */
   --color-bark-soft: #6b5f54; /* secondary text        5.60:1 on sand  AA   */
 
-  /* --- Sage (primary) ------------------------------------------------- */
-  --color-sage: #7c8f72; /* rules/fills ONLY      3.15:1 — never small text */
-  --color-sage-deep: #556b4f; /* sage used as text     5.27:1 on sand  AA   */
-  --color-sage-veil: #e5e9df; /* tint band                                  */
-  --color-sage-light: #a8ba9c; /* sage on bark          6.15:1          AA   */
+  /* --- Leaf (primary / structure) — rules, eyebrows, fills, veils ----- */
+  --color-leaf: #4b8a54; /* rules/fills ONLY      3.75:1 — never small text */
+  --color-leaf-deep: #2f6a3f; /* leaf used as text     5.83:1 on sand  AA   */
+  --color-leaf-veil: #e4efe2; /* tint band                                  */
+  --color-leaf-light: #9fc7a4; /* leaf on bark          6.76:1          AA   */
 
-  /* --- Terracotta (accent) -------------------------------------------- */
-  --color-terra: #b4573a; /* button fill (white on it 4.81:1  AA)       */
-  --color-terra-deep: #9c4630; /* terracotta as text    5.70:1 on sand  AA   */
-  --color-terra-light: #dd9678; /* terracotta on bark    5.27:1          AA   */
+  /* --- Orchid (accent) — buttons, links, index numbers, focus -------- */
+  --color-orchid: #6b3f9e; /* button fill (white on it 7.42:1  AA)       */
+  --color-orchid-deep: #6a2f92; /* orchid as text        7.80:1 on sand  AA   */
+  --color-orchid-light: #c8a6e6; /* orchid on bark        6.08:1          AA   */
+
+  /* --- Azure (secondary accent) — tint bands, the workshop, quiet cues */
+  --color-azure: #3f7cb2; /* rules/fills           4.01:1 — never small text */
+  --color-azure-deep: #2f5f89; /* azure as text         6.09:1 on sand  AA   */
+  --color-azure-veil: #e4ebf3; /* tint band                                  */
+  --color-azure-light: #9fbfdd; /* azure on bark         6.64:1          AA   */
 
   /* --- Typography ------------------------------------------------------ */
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
@@ -82,13 +92,13 @@
 
   /* One consistent focus ring — never removed, always visible. */
   :focus-visible {
-    outline: 2px solid var(--color-terra-deep);
+    outline: 2px solid var(--color-orchid-deep);
     outline-offset: 3px;
     border-radius: 2px;
   }
 
   ::selection {
-    background-color: var(--color-sage);
+    background-color: var(--color-leaf);
     color: #fff;
   }
 }
@@ -198,6 +208,28 @@
   transform: translateY(0);
 }
 
+/**
+ * Line-art draw — the hairline-rule gesture, freed from a straight line.
+ *
+ * The same idea as `[data-rule]` (a stroke that arrives instead of appearing),
+ * extended to arbitrary SVG paths so the orchid silhouette and the mandala
+ * petals draw themselves the way the ruled hairlines do. `pathLength="1"` on
+ * every drawn path normalises its length to 1, so one dasharray works for any
+ * shape without measuring it in JS. Nested under a revealing parent it inherits
+ * that parent's visibility, exactly like `[data-rule]` and `[data-reveal]`.
+ */
+[data-draw] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.5s var(--ease-settle);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-draw][data-visible="true"],
+[data-visible="true"] [data-draw] {
+  stroke-dashoffset: 0;
+}
+
 /* The arch's inner field settles out of a slight overscale */
 [data-arch-inner] {
   transform: scale(1.08);
@@ -261,6 +293,10 @@
 
   [data-rule] {
     transform: scaleX(1);
+  }
+
+  [data-draw] {
+    stroke-dashoffset: 0;
   }
 
   [data-arch-inner] {

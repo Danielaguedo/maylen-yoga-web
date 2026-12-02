@@ -1,0 +1,157 @@
+import type { CSSProperties } from "react";
+import { Reveal } from "./reveal";
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────
+ *  MOTIVOS DE LÍNEA — orquídea y mandala
+ *
+ *  El mismo idioma que ya ordena el sitio: trazo de filete, el arco y el punto
+ *  del sol de `ArcMark`, colocación contenida. No son ilustraciones: son una
+ *  presencia de fondo, como el arco fantasma (`.veil`) — se leen sin mirarse.
+ *
+ *  Se dibujan solos con `[data-draw]` (ver globals.css): la misma idea que el
+ *  filete que se traza, extendida a un `path`. `pathLength={1}` normaliza la
+ *  longitud de cada trazo, así un solo `stroke-dasharray` sirve para cualquier
+ *  forma sin medirla. Van envueltos en un `Reveal` (fade): al entrar en pantalla
+ *  el padre recibe `data-visible` y los trazos heredan ese estado, igual que los
+ *  filetes anidados. Son `aria-hidden` y no capturan el puntero.
+ *
+ *  Color y opacidad se pasan por `className` (p. ej. `text-leaf/…`), para que el
+ *  motivo quede siempre por debajo del contenido y nunca compita con él.
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+
+const drawStroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.3,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  vectorEffect: "non-scaling-stroke" as const,
+};
+
+/**
+ * La orquídea es un trazo escaso (pocas líneas): con `non-scaling-stroke` esas
+ * líneas de 1.3px se pierden al reducir la imagen. La mandala aguanta porque es
+ * densa. Aquí dejamos que el trazo escale con el SVG (≈3px a tamaño real) para
+ * que la silueta se lea como línea fina pero presente.
+ */
+const orchidStroke = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.4,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+};
+
+/** Retraso escalonado como el resto del sitio: se lee como un gesto, no una lista. */
+const at = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
+
+/* ── Orquídea ──────────────────────────────────────────────────────────────
+   Cinco tépalos en abanico hacia arriba desde una base común y un punto en la
+   garganta: la flor construida con el mismo arco y el mismo punto de la marca. */
+
+const ORCHID_PETALS = [-74, -37, 0, 37, 74];
+
+export function OrchidLine({
+  className = "",
+  delay = 0,
+}: {
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <Reveal variant="fade" delay={delay} className={`pointer-events-none ${className}`}>
+      <svg aria-hidden viewBox="0 0 100 132" fill="none" className="h-full w-full">
+        {/* Tallo — un arco suave que sube hacia la flor */}
+        <path
+          data-draw
+          pathLength={1}
+          d="M50 130 Q45 104 50 84"
+          style={at(delay)}
+          {...orchidStroke}
+        />
+        {/* Tépalos, abriéndose uno tras otro */}
+        {ORCHID_PETALS.map((angle, i) => (
+          <path
+            key={angle}
+            data-draw
+            pathLength={1}
+            d="M0 0 Q-16 -30 0 -60 Q16 -30 0 0"
+            transform={`translate(50 84) rotate(${angle})`}
+            style={at(delay + 120 + i * 90)}
+            {...orchidStroke}
+          />
+        ))}
+        {/* El punto: la garganta de la flor, gemelo del sol de ArcMark */}
+        <circle cx="50" cy="82" r="3" fill="currentColor" stroke="none" />
+      </svg>
+    </Reveal>
+  );
+}
+
+/* ── Mandala ────────────────────────────────────────────────────────────────
+   Dos coronas de pétalos y anillos concéntricos que se dibujan desde el centro.
+   Se usa como el arco fantasma: enorme, muy tenue, detrás del contenido. */
+
+const MANDALA_RING = Array.from({ length: 12 }, (_, i) => i * 30);
+/**
+ * Pétalo de loto, con curvas cúbicas para que el vértice quede redondeado y no
+ * como una aguja: sale del centro, se abre a un ancho `w` y cierra en la punta
+ * `-r`. `r` y `w` van en unidades del viewBox (centro 70,70).
+ */
+const petal = (r: number, w: number) =>
+  `M0 0 C ${-w} ${-r * 0.42} ${-w} ${-r * 0.82} 0 ${-r} C ${w} ${-r * 0.82} ${w} ${-r * 0.42} 0 0 Z`;
+
+export function Mandala({
+  className = "",
+  delay = 0,
+}: {
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <Reveal variant="fade" delay={delay} className={`pointer-events-none ${className}`}>
+      <svg aria-hidden viewBox="0 0 140 140" fill="none" className="h-full w-full">
+        {/* Anillos concéntricos */}
+        {[60, 33, 15].map((r, i) => (
+          <circle
+            key={r}
+            data-draw
+            pathLength={1}
+            cx="70"
+            cy="70"
+            r={r}
+            style={at(delay + i * 120)}
+            {...drawStroke}
+          />
+        ))}
+        {/* Corona exterior — pétalos redondeados */}
+        {MANDALA_RING.map((angle, i) => (
+          <path
+            key={`o-${angle}`}
+            data-draw
+            pathLength={1}
+            d={petal(56, 13)}
+            transform={`translate(70 70) rotate(${angle})`}
+            style={at(delay + 200 + i * 45)}
+            {...drawStroke}
+          />
+        ))}
+        {/* Corona interior, girada media posición */}
+        {MANDALA_RING.map((angle, i) => (
+          <path
+            key={`i-${angle}`}
+            data-draw
+            pathLength={1}
+            d={petal(31, 9)}
+            transform={`translate(70 70) rotate(${angle + 15})`}
+            style={at(delay + 260 + i * 45)}
+            {...drawStroke}
+          />
+        ))}
+        <circle cx="70" cy="70" r="2.5" fill="currentColor" stroke="none" />
+      </svg>
+    </Reveal>
+  );
+}

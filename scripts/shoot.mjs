@@ -20,6 +20,7 @@ const OUT = path.resolve("screenshots");
 const ROUTES = [
   { slug: "home", path: "/" },
   { slug: "clases", path: "/clases" },
+  { slug: "taller", path: "/taller" },
   { slug: "sobre-maylen", path: "/sobre-maylen" },
   { slug: "contacto", path: "/contacto" },
 ];

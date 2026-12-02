@@ -26,6 +26,22 @@ bloque se recorta contra el viewport y deja una arista recta: a 768px cortaba
 el párrafo del hero por la mitad y se leía como un fallo de renderizado. `.veil`
 difumina todos los bordes con una máscara radial.
 
+**La orquídea y la mandala son el mismo idioma, no un injerto** (`components/motifs.tsx`).
+La orquídea es una silueta de una sola línea —cinco tépalos en abanico y el punto
+del sol de `ArcMark`— y la mandala son dos coronas de pétalos redondeados con
+anillos concéntricos. Van como el arco fantasma: enormes, tenues (10–18% del
+color), detrás del texto, en una esquina. Reglas aprendidas al colocarlas:
+- **La sección con motivo lleva `isolate`.** Un hijo con `-z-10` dentro de una
+  banda con fondo propio (`bg-*`) se pinta **debajo** de ese fondo y desaparece.
+  `isolate` crea el contexto de apilado para que el `-z-10` quede sobre el fondo
+  de la banda pero bajo el contenido. (El arco del hero se salva sólo porque esa
+  sección no tiene fondo propio.)
+- **Trazo escaso ⇒ trazo que escala.** La mandala es densa y aguanta un filete de
+  1.3px que no escala (`non-scaling-stroke`). La orquídea tiene pocas líneas: con
+  ese mismo filete se desvanecía al reducir la captura, así que su trazo **escala**
+  con el SVG (`orchidStroke`, ≈3px a tamaño real). Sigue siendo línea fina.
+- **Sobre bark, usa `-light` al 40–45%**; sobre papel, el color pleno al 12–18%.
+
 **Decisiones deliberadas**
 - Sin tarjetas con sombra: la jerarquía la hacen el filete, el número y el aire.
 - Sin espejos, sin stock de yoga genérico: los huecos de foto son marcadores
@@ -35,33 +51,51 @@ difumina todos los bordes con una máscara radial.
 
 ---
 
-## 2. Color
+## 2. Color — orquídea y mandala
 
-Paleta de 5 familias. **Todos los pares están medidos**, no estimados.
+Paleta reencarnada: sobre la **misma base cálida de papel**, un **verde de hoja**
+ordena la página (filetes, etiquetas, rellenos), un **morado orquídea** es el
+único acento (botones, enlaces, números, foco) y un **azul sereno** es la voz
+secundaria (bandas tintadas, el taller, acentos tranquilos). La fuerza sigue
+siendo la retícula y el aire, no el color: el azul aparece **una vez** por página.
+
+**Todos los pares están medidos** con `scripts/a11y.mjs`, no estimados. El
+`bark`/`sand` neutro se conserva tal cual, así que todo el texto de cuerpo mantiene
+sus ratios de antes.
 
 | Token | Hex | Uso | Contraste |
 |---|---|---|---|
 | `sand` | `#F7F3EC` | Fondo de página | — |
 | `sand-veil` | `#FBF9F5` | Superficie elevada | — |
 | `sand-deep` | `#EDE5D8` | Banda alterna | — |
+| `sand-muted` | `#CABFB0` | Crema apagado **como texto** sobre bark (pie) | **7.01:1** sobre bark · AA |
 | `bark` | `#3A312A` | Títulos y cuerpo | **11.49:1** sobre sand · AAA |
 | `bark-soft` | `#6B5F54` | Texto secundario | **5.60:1** sobre sand · AA |
-| `sage` | `#7C8F72` | **Sólo** filetes, iconos y rellenos | 3.15:1 — nunca texto pequeño |
-| `sage-deep` | `#556B4F` | Sage cuando es texto | **5.27:1** sobre sand · AA |
-| `sage-veil` | `#E5E9DF` | Banda tintada | — |
-| `sage-light` | `#A8BA9C` | Sage sobre bark (pie) | **6.15:1** sobre bark · AA |
-| `terra` | `#B4573A` | Relleno de botón | blanco encima **4.81:1** · AA |
-| `terra-deep` | `#9C4630` | Terracota como texto | **5.70:1** sobre sand · AA |
-| `terra-light` | `#DD9678` | Terracota sobre bark | **5.27:1** sobre bark · AA |
+| `leaf` | `#4B8A54` | **Sólo** filetes, iconos y rellenos | 3.75:1 — nunca texto pequeño |
+| `leaf-deep` | `#2F6A3F` | Verde cuando es texto | **5.83:1** sobre sand · AA |
+| `leaf-veil` | `#E4EFE2` | Banda tintada verde | — |
+| `leaf-light` | `#9FC7A4` | Verde sobre bark (pie) | **6.76:1** sobre bark · AA |
+| `orchid` | `#6B3F9E` | Relleno de botón | blanco encima **7.42:1** · AA |
+| `orchid-deep` | `#6A2F92` | Orquídea como texto · anillo de foco | **7.80:1** sobre sand · AA |
+| `orchid-light` | `#C8A6E6` | Orquídea sobre bark | **6.08:1** sobre bark · AA |
+| `azure` | `#3F7CB2` | **Sólo** filetes, iconos y rellenos | 4.01:1 — nunca texto pequeño |
+| `azure-deep` | `#2F5F89` | Azul como texto | **6.09:1** sobre sand · AA |
+| `azure-veil` | `#E4EBF3` | Banda tintada azul | — |
+| `azure-light` | `#9FBFDD` | Azul sobre bark | **6.64:1** sobre bark · AA |
 
 ### Reglas que no se rompen
-1. **`sage` y `terra` planos nunca son texto pequeño.** Usa `sage-deep` /
-   `terra-deep`. Es el error más fácil de cometer aquí.
-2. **Sobre `bark` (pie y cierres) nunca uses `terra`**: da 2.64:1. Usa
-   `terra-light`.
-3. **Nada de blanco translúcido sobre `terra`.** `white/75` cae a 3.43:1. Sobre
-   terracota el texto es blanco pleno; la jerarquía se hace con tamaño y
+1. **`leaf` y `azure` planos nunca son texto pequeño** (3.75 y 4.01:1). Usa
+   `leaf-deep` / `azure-deep`. Es el error más fácil de cometer aquí. `orchid`
+   plano sí pasa como texto, pero por coherencia el texto morado usa `orchid-deep`.
+2. **Sobre `bark` (pie y cierres) usa siempre las variantes `-light`**
+   (`leaf-light`, `orchid-light`, `azure-light`) o `sand-muted`. El acento pleno
+   sobre oscuro no llega a AA.
+3. **Nada de blanco translúcido sobre `orchid`.** `white/75` no llega a AA a 11px.
+   Sobre el relleno el texto es blanco pleno; la jerarquía se hace con tamaño y
    tracking, no con opacidad.
+4. **El azul es el acento secundario, no un tercer protagonista.** Una banda
+   `azure` por página (los horarios en Inicio, la ficha del taller). Si aparece en
+   todas las secciones, deja de ser "la voz calmada" y se vuelve ruido.
 
 ---
 
@@ -102,7 +136,16 @@ sobre el DOM vía IntersectionObserver. Sin estado de React, sin re-render.
 | `wipe` (por defecto) | Máscara `clip-path` que se levanta + 14px de asiento | 1.1s |
 | `fade` | Igual sin máscara — para lo que pinta fuera de su caja | 1.1s |
 | `rule` | El filete se dibuja de izquierda a derecha (`scaleX`) | 1.2s |
+| `draw` | El trazo de un `path` se dibuja solo (`stroke-dashoffset`) | 1.5s |
 | arco interior | El campo de la foto asienta desde `scale(1.08)` | 1.7s |
+
+- **`[data-draw]` es el gesto del filete, liberado de la línea recta.** La misma
+  idea que `[data-rule]` (un trazo que llega en vez de aparecer), extendida a
+  cualquier `path` para que la orquídea y la mandala se dibujen como los filetes.
+  `pathLength="1"` en cada trazo normaliza su longitud a 1, así un solo
+  `stroke-dasharray` sirve para cualquier forma sin medirla en JS. Anidado bajo un
+  padre que se revela, hereda su visibilidad igual que `[data-rule]`. Va también
+  en el `<noscript>` y en `prefers-reduced-motion` con su estado final.
 
 - Easing: `cubic-bezier(.16, 1, .3, 1)` — sale rápido, aterriza lento.
 - Escalonado en incrementos de **60–90ms**. Más y se lee como una lista
@@ -180,9 +223,9 @@ npm run shoot     # capturas + reveals
 npm run a11y      # contraste, objetivos táctiles, semántica
 ```
 
-- **`npm run shoot`** captura 4 rutas × 3 anchos (375 / 768 / 1440) en
+- **`npm run shoot`** captura 5 rutas × 3 anchos (375 / 768 / 1440) en
   `screenshots/` y **falla con código 1 si algún reveal no llegó a verse**.
-- **`npm run a11y`** recorre las mismas 12 combinaciones y **falla con código 1**
+- **`npm run a11y`** recorre las mismas 15 combinaciones y **falla con código 1**
   ante contraste por debajo de AA, objetivos táctiles menores de 44px, saltos de
   encabezado, desbordamiento horizontal, imágenes sin `alt` o enlaces externos
   sin `rel="noopener"`. Verificado en negativo: al degradar `--color-bark-soft`
@@ -200,12 +243,34 @@ comprobar primero que la hoja de estilos responde 200.
 
 ---
 
+## 6c. El taller — taller regular de fin de semana
+
+`/taller` promociona el taller abierto de acroyoga al aire libre (sábados, Parque
+El Maestro). Es la única página con el **azul como firma** (banda `azure`, ficha
+de inscripción) y donde la orquídea de una línea aparece más presente.
+
+- Todo el contenido vive en `tallerActual` (`lib/content.ts`). La fecha concreta
+  se confirma por WhatsApp, así que la página nunca muestra un día vencido.
+- `activo: false` quita `/taller` del `nav` (arrastra cabecera, pie y `sitemap`)
+  y la ruta responde 404. Los `ROUTES` de `scripts/a11y.mjs`, `scripts/shoot.mjs`
+  y `scripts/shoot-sections.mjs` siguen listándola: quitarla a mano si se apaga.
+- `mostrarPromoEnInicio` enciende en el hero de Inicio una línea con filete azul
+  que enlaza a `/taller` — un aviso, nunca una segunda banda azul.
+- El CTA abre WhatsApp con `whatsappUrl(tallerActual.mensajeWhatsApp)` y el
+  número real de `lib/site.ts`; no hay datos de contacto en ninguna otra parte.
+
+---
+
 ## 7. Antipatrones
 
 - Sombras difusas y tarjetas flotantes → aquí ordena el filete.
 - Cursiva de Cormorant en párrafos largos.
-- Verde y terracota juntos y saturados: la terracota es **acento**, aparece una
-  vez por sección.
+- Los tres colores saturados a la vez: la orquídea es **acento** (una vez por
+  sección) y el azul es la **voz secundaria** (una banda por página). El verde
+  hace la estructura; los otros dos puntúan.
+- Motivos florales gruesos o stock: la orquídea y la mandala son línea fina, de
+  fondo, en el idioma del arco. Nunca ilustración protagonista.
 - Emojis como iconos → SVG en línea (`components/icons.tsx`).
 - Quitar el anillo de foco.
-- Animar `width`/`height` → sólo `transform`, `opacity` y `clip-path`.
+- Animar `width`/`height` → sólo `transform`, `opacity`, `clip-path` y
+  `stroke-dashoffset` (nunca el grosor del trazo).
