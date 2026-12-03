@@ -156,6 +156,27 @@ export const modalidades = {
   },
 } as const;
 
+/** CTA principal de Inicio: reservar va siempre por WhatsApp. */
+export const mensajeReserva = "Hola Maylen, quiero reservar una clase. ¿Qué horarios tienes?";
+
+/**
+ * Tres datos de Maylen para la sección de Inicio — sólo hechos que el sitio ya
+ * afirma en otras páginas (clases, modalidades, taller).
+ *
+ * TODO(Maylen): confirmar años enseñando y formación certificada. `training`
+ * (más abajo) sigue marcado PLACEHOLDER, así que NO se muestran cifras como
+ * «10 años» o «200h» hasta que ella las confirme.
+ */
+export const datosMaylen = [
+  { index: "01", titulo: "Cuatro prácticas", detalle: "Yoga acrobático, pilates, vinyasa e iniciación." },
+  {
+    index: "02",
+    titulo: "Presencial y online",
+    detalle: "En el Centro de Yoga Kusi Nuna, en Cerro Colorado, y en vivo por Google Meet.",
+  },
+  { index: "03", titulo: "Sábados al aire libre", detalle: "Taller abierto de acroyoga en el Parque El Maestro." },
+] as const;
+
 /** Mensaje que se autocompleta en WhatsApp al pedir una clase online. */
 export const mensajeOnline =
   "Hola Maylen, quiero tomar una clase online en vivo por Google Meet. ¿Qué horarios tienes disponibles?";
@@ -268,10 +289,11 @@ export const tallerActual = {
   horario: "Sábados, de 10:00 a. m. a 12:00 p. m.",
   duracion: "2 horas",
   precio: "S/ 10 (aporte promocional)",
-  lugar: "Parque El Maestro, Umacollo — Arequipa",
+  /** Confirmado: el parque está en Umacollo, distrito de Yanahuara. */
+  lugar: "Parque El Maestro, Umacollo",
   /** Nombre corto del lugar, para la línea de ficha bajo la foto. */
   lugarCorto: "Parque El Maestro",
-  distrito: "Yanahuara",
+  distrito: "Yanahuara, Arequipa",
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Parque%20El%20Maestro%2C%20Umacollo%2C%20Arequipa",
   cupos: "Cupos limitados",

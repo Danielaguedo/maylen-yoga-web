@@ -245,7 +245,56 @@ Diseñado en sus propios términos, no reducido desde escritorio.
   arriba, y se retira mientras haya en pantalla un CTA principal — los marcados
   con `data-cta` (`<Button cta>` o el atributo a mano en un `<a>`) — y en
   `/contacto`. Oculto usa `visibility: hidden`: no se puede enfocar. Al añadir
-  un CTA principal de WhatsApp o contacto, marcarlo con `cta`.
+  un CTA principal de WhatsApp o contacto, marcarlo con `cta`. **Se aparta
+  mientras se hace scroll hacia abajo** (se está leyendo) y vuelve al subir o al
+  detenerse (260ms sin scroll). El pie lleva `pb-28` bajo `lg` para que el
+  botón nunca tape la última línea.
+- **Áreas seguras.** `viewportFit: "cover"` en el layout y
+  `env(safe-area-inset-*)` en la cabecera (arriba e izquierda/derecha), el
+  panel del menú (`top`), el CTA del menú y el botón flotante. Los heros de
+  todas las páginas suman `safe-area-inset-top` a su `padding-top`, o la
+  cabecera, más alta bajo el notch, taparía el Eyebrow.
+- **Alto de pantalla: `svh`/`dvh`/`lvh`, nunca `vh`.** La barra de Safari
+  aparece y desaparece: lo que depende del alto usa `svh` (la foto del hero, el
+  404) y la nieve cae hasta `108lvh` para salir siempre de pantalla.
+- **Sin columnas largas sin pausa.** Cada ~1,5 pantallas, una foto o un filete
+  (la historia de Sobre Maylen lleva uno a mitad). **Cada sección importante
+  termina con una acción**: cada clase con «Reservar …» (WhatsApp con su
+  mensaje), cada formato con «Pedir …», «En el estudio» con «Cómo llegar», la
+  historia con «Escríbele a Maylen».
+
+### Hero de Inicio en móvil (<lg)
+
+Una sola retícula y un solo `<h1>` para todos los tamaños: bajo `lg` la columna
+de texto es `display: contents` y sus piezas se ordenan con `order-*`:
+
+1. Eyebrow (en temporada: «Temporada navideña · Arequipa y online»).
+2. Foto de Maylen en arco 4:5, `w-[min(78vw,26rem,calc(42svh*0.8))]`,
+   anclada al borde derecho y saliendo un poco del margen (`-mr-3`). El ancho
+   depende del **alto** de pantalla (`svh`): así el CTA entra en el primer
+   pantallazo también en un iPhone SE.
+3. Titular montado sobre el pie de la foto (`-mt-12`, `z-10`); un degradado de
+   papel en el último cuarto de la foto le da fondo legible.
+4. Una frase de dos líneas a 390px. El párrafo largo, sólo en escritorio.
+5. CTA principal (ver abajo), y debajo, compactos, «Kusi Nuna y online por
+   Meet · Horarios flexibles» y los avisos de temporada y del taller.
+
+**Requisito medido:** a 390×844 el titular completo y el CTA principal se ven
+sin scroll — `npm run shoot` lo comprueba en WebKit y falla si no. Lo que está
+en el primer pantallazo usa `<Reveal immediate>` (y la foto `priority`): con el
+`rootMargin` de -10% del observer, un CTA en el último 10% de una pantalla baja
+se quedaba **oculto** hasta hacer scroll — la caja estaba dentro de pantalla,
+pero a opacidad 0. Por eso la medición exige también opacidad plena. Entrada:
+la foto asienta desde `scale(1.08)` y el titular entra con el wipe escalonado.
+
+### Jerarquía de CTAs
+
+- **Principal, en todos los tamaños: reservar por WhatsApp** — en Inicio,
+  «Reserva tu clase por WhatsApp» (orquídea, ancho completo en móvil, con el
+  icono, mensaje `mensajeReserva`). Secundario: «Ver clases y precios».
+- Sección de Maylen en Inicio: «Escríbele a Maylen» (WhatsApp) + enlace
+  «Conoce su historia».
+- Un CTA principal se marca con `cta` / `data-cta` (lo usa el botón flotante).
 
 ---
 
@@ -280,13 +329,42 @@ npm run shoot     # capturas + reveals
 npm run a11y      # contraste, objetivos táctiles, semántica
 ```
 
-- **`npm run shoot`** captura 5 rutas × 3 anchos (375 / 768 / 1440) en
-  `screenshots/` y **falla con código 1 si algún reveal no llegó a verse**.
-- **`npm run a11y`** recorre las mismas 15 combinaciones y **falla con código 1**
+**Matriz de dispositivos** (`scripts/devices.mjs`, compartida por `shoot`,
+`a11y` y `debug-motion`). En iOS todos los navegadores son **WebKit**, así que
+los iPhone corren en WebKit (`npx playwright install webkit`, una vez): ahí
+`clip-path`, las máscaras y los trazos pueden comportarse distinto.
+
+| Dispositivo | Viewport | Motor |
+|---|---|---|
+| iPhone SE | 375×667 | WebKit |
+| iPhone 13 mini | 375×812 | WebKit |
+| iPhone 15 | 393×852 | WebKit |
+| iPhone 15 Pro Max | 430×932 | WebKit |
+| Pixel 7 | 412×915 | Chromium |
+| Galaxy pequeño | 360×800 | Chromium |
+| — | 580×900 · 768×1024 · 1440×900 | Chromium |
+
+Perfil de Playwright (UA, densidad, táctil) con el viewport de la pantalla
+real. `DEVICES=iphone-15,desktop` limita la corrida.
+
+- **`npm run shoot`** captura 5 rutas × 9 dispositivos en `screenshots/` y
+  **falla con código 1** si algún reveal no llegó a verse, si la máscara del
+  logo no se aplica, si queda un trazo `data-draw` sin dibujar (tachado,
+  guirnalda, motivos) o si a 390×844 el titular y el CTA del hero no se ven
+  sin scroll (lo mide al cargar, antes de cualquier scroll). WebKit escribe la
+  máscara abierta como `inset(0px 0px 0px 0px)`: el detector de reveals lo
+  acepta.
+- **`npm run a11y`** recorre las mismas 45 combinaciones y **falla con código 1**
   ante contraste por debajo de AA, objetivos táctiles menores de 44px, saltos de
   encabezado, desbordamiento horizontal, imágenes sin `alt` o enlaces externos
-  sin `rel="noopener"`. Verificado en negativo: al degradar `--color-bark-soft`
-  a propósito, detecta el fallo y sale con error.
+  sin `rel="noopener"`. Además mide el **texto sobre motivos** (`[data-motif]`:
+  copos y pinos) contra el peor caso, un píxel de texto sobre un trazo. Los
+  copos fijos cuentan para todo texto de su franja, porque al hacer scroll
+  cualquiera les pasa por encima. Verificado en negativo: al degradar
+  `--color-bark-soft` a propósito, detecta el fallo y sale con error.
+- `node scripts/debug-motion.mjs fab [webkit]` comprueba el botón flotante:
+  aparece tras el hero, se aparta al bajar, vuelve al subir y no tapa la
+  última línea. `snow webkit` corre la nieve en WebKit.
 - `scripts/shoot-sections.mjs <ruta> <ancho>` recorta sección por sección cuando
   hace falta detalle; `scripts/debug-motion.mjs` muestrea la transición en el
   tiempo para comprobar que anima de verdad y no salta. Con `snow`
@@ -344,7 +422,14 @@ contacto principal en todo; el logo de Kusi Nuna acompaña, no firma.
 > Antes figuraba «Yanahuara, Arequipa» como **dato de ejemplo** del estudio
 > (`contact.neighbourhood`, marcado PLACEHOLDER). Ya no existe: el campo se
 > reemplazó por `contact.studio` y `contact.location`. El «Yanahuara» que queda
-> en `tallerActual.distrito` es real — es el distrito del Parque El Maestro.
+> en `tallerActual.distrito` es real y **está confirmado**: el Parque El Maestro
+> está en Umacollo, distrito de Yanahuara.
+
+- **Instagram real:** `@maylenaguedoflores`
+  (`https://www.instagram.com/maylenaguedoflores/`), en `contact` y en el
+  JSON-LD (`sameAs`). Las miniaturas del pie son fotos reales de
+  `/public/fotos` en sus arcos, bajo el título «Fotos de clase» y con un enlace
+  «Más en Instagram»: nada que se haga pasar por un post.
 
 **Online y presencial son la misma práctica en dos lugares, no dos servicios.**
 - `/clases` tiene una sección corta numerada, «Dos lugares, la misma práctica»:
@@ -385,11 +470,33 @@ mientras se regenera; la nieve además comprueba `hasta` en el cliente.
   (no puede nevar) y queda una estrella quieta y decorativa.
 - **Pinos** (`Pines`, `components/motifs.tsx`): dos siluetas de una línea, el
   mismo idioma que la orquídea (trazo que escala, `pathLength`, `data-draw`),
-  como marca de agua — `leaf` al 13% sobre papel, `leaf-light` al 40% sobre
-  bark — en una esquina del hero de Inicio, de `#tarifas` y del pie. Cada una
-  de esas secciones lleva `isolate`. Nunca detrás de párrafos: en el pie, en
-  móvil van arriba a la derecha junto al logo porque abajo cruzaban el
-  copyright.
+  como marca de agua en una esquina del hero de Inicio, de `#tarifas` y del pie.
+  Cada una de esas secciones lleva `isolate`. Opacidades **medidas** con
+  `a11y`: `leaf` al **18%** sobre papel (al 20% la frase del hero a 768px quedaba
+  en 4.46:1) y `leaf-light` al **16%** sobre bark (al 40% el texto claro del pie
+  bajaba a 2.9:1). En el pie, en móvil van arriba a la derecha, junto al logo.
+- **Copos de fondo** (`BackgroundFlakes`): el papel de la temporada. Una capa
+  `fixed`, `-z-10`, `pointer-events-none`, `aria-hidden` con 7 copos de una
+  línea (6 brazos con dos pisos de rama en V, trazo que escala, el punto del sol
+  al centro), de 96 a 320px, repartidos sin simetría y **nunca detrás del
+  titular del hero**; en móvil, 4 y más pequeños. Sólo giran, ≥120s por vuelta
+  (`.flake-turn`); con `reduced-motion`, quietos. La nieve que cae es el
+  evento; los copos, el papel.
+  - **Color: `azure` al 10%.** Se probó contra `leaf` al 12% en captura: en
+    verde los copos se fundían con el halo verde del hero y con los pinos (que
+    también son `leaf`) y se leían como una maraña; en azul se separan como
+    «papel frío» de la estructura verde y dicen invierno. Es además el menos
+    saturado de los dos.
+  - Se ven a través del hero y de las secciones `sand`, que ya **no pintan
+    fondo propio** (el papel es el del `<body>`, mismo color); las bandas
+    tintadas los tapan, como un encarte. Sobre bark (el pie) van copos locales
+    (`BarkFlakes`) en `sand-muted` al 15%.
+  - **Excepción al «nada de bucles >5s»:** el giro es tan lento (≈2–3°/s) que
+    no se percibe como movimiento, es puramente decorativo y se detiene con
+    `reduced-motion`.
+- **Guirnalda y estrella, más presentes:** puntos de 8px que respiran entre
+  0.9 y 0.3 de opacidad; estrella de 28px con relleno `gold` al 40%.
+- **Eyebrow del hero de Inicio:** «Temporada navideña · Arequipa y online».
 - **Bandas:** la banda `sand-deep` de Inicio («Qué practicamos») y la de Clases
   («Cómo practicar») pasan a `leaf-veil`. Por eso «Dos lugares» va sobre papel
   con un filete arriba: dos bandas verdes seguidas se fundirían.
@@ -433,7 +540,11 @@ mientras se regenera; la nieve además comprueba `hasta` en el cliente.
   pinos y `gold` existen sólo dentro de la Temporada navideña y se apagan con
   ella; fuera de §6e no se reutilizan.
 - `gold` como color de texto, o cualquier bucle de animación que dure más de
-  5s sin pausa.
+  5s sin pausa (única excepción: el giro imperceptible de los copos de fondo,
+  §6e).
+- Medir sólo la caja de algo «en el primer pantallazo»: un reveal puede estar
+  dentro de pantalla y a opacidad 0 (§5, hero móvil).
+- `100vh` en móvil: usar `svh`/`dvh`/`lvh`.
 - Quitar el anillo de foco.
 - Animar `width`/`height` → sólo `transform`, `opacity`, `clip-path` y
   `stroke-dashoffset` (nunca el grosor del trazo).

@@ -5,19 +5,97 @@
  *   node scripts/debug-motion.mjs snow    → Temporada navideña: la nieve cae,
  *       se desmonta a los ~7s, no vuelve al recargar en la misma sesión, y la
  *       estrella de la guirnalda hace nevar con su espera de 8s. A 375 y 1440.
+ *   node scripts/debug-motion.mjs snow webkit   → lo mismo en WebKit (iOS)
+ *   node scripts/debug-motion.mjs fab [webkit]  → el botón flotante de WhatsApp:
+ *       aparece tras el hero, se aparta al bajar, vuelve al subir o al parar,
+ *       y al final de la página no tapa la última línea.
  */
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 import path from "node:path";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3001";
+const engine = process.argv[3] === "webkit" ? webkit : chromium;
+const engineName = process.argv[3] === "webkit" ? "webkit" : "chromium";
 
 if (process.argv[2] === "snow") {
   await snow();
   process.exit(process.exitCode ?? 0);
 }
 
+if (process.argv[2] === "fab") {
+  await fab();
+  process.exit(process.exitCode ?? 0);
+}
+
+async function fab() {
+  const browser = await engine.launch();
+  const fail = (msg) => {
+    console.log(`  ✗ ${msg}`);
+    process.exitCode = 1;
+  };
+  const ok = (msg) => console.log(`  ✓ ${msg}`);
+  const check = (cond, good, bad) => (cond ? ok(good) : fail(bad));
+
+  for (const [width, height] of [
+    [375, 667],
+    [393, 852],
+  ]) {
+    console.log(`\nbotón flotante @ ${width}×${height} (${engineName})`);
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
+    await context.addInitScript(() => {
+      try {
+        sessionStorage.setItem("maylen:nieve", "1");
+      } catch {}
+    });
+    const page = await context.newPage();
+    await page.goto(BASE + "/clases", { waitUntil: "networkidle" });
+    await page.evaluate(() => (document.documentElement.style.scrollBehavior = "auto"));
+    const state = () => page.evaluate(() => document.querySelector(".wa-float")?.dataset.visible);
+
+    // Pasar el hero y detenerse en el detalle de las clases (sin CTAs marcados).
+    await page.evaluate(() => {
+      const hero = document.querySelector("main > section");
+      window.scrollTo(0, hero.offsetTop + hero.offsetHeight + 600);
+    });
+    await page.waitForTimeout(700);
+    check((await state()) === "true", "aparece tras el hero, al detenerse", `tras el hero: ${await state()}`);
+
+    // Scroll continuo hacia abajo: se aparta mientras dura.
+    let hiddenWhileDown = true;
+    for (let i = 0; i < 8; i++) {
+      await page.evaluate(() => window.scrollBy(0, 60));
+      await page.waitForTimeout(60);
+      if ((await state()) !== "false") hiddenWhileDown = false;
+    }
+    check(hiddenWhileDown, "oculto mientras se baja", "visible durante el scroll hacia abajo");
+
+    // Al subir vuelve en el acto.
+    await page.evaluate(() => window.scrollBy(0, -80));
+    await page.waitForTimeout(80);
+    check((await state()) === "true", "vuelve al subir", `al subir: ${await state()}`);
+
+    // Al final de la página, parado: no tapa la última línea.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(900);
+    const bottom = await page.evaluate(() => {
+      const btn = document.querySelector(".wa-float").getBoundingClientRect();
+      const lines = [...document.querySelectorAll("footer p")];
+      const last = lines[lines.length - 1].getBoundingClientRect();
+      return { visible: document.querySelector(".wa-float").dataset.visible, fabTop: Math.round(btn.top), lastBottom: Math.round(last.bottom) };
+    });
+    check(
+      bottom.visible !== "true" || bottom.lastBottom <= bottom.fabTop,`al final no tapa la última línea (línea acaba en ${bottom.lastBottom}px, botón ${bottom.visible === "true" ? `empieza en ${bottom.fabTop}px` : "oculto"})`,
+      `tapa la última línea: ${JSON.stringify(bottom)}`,
+    );
+
+    await context.close();
+  }
+  await browser.close();
+}
+
 async function snow() {
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
+  console.log(`motor: ${engineName}`);
   const fail = (msg) => {
     console.log(`  ✗ ${msg}`);
     process.exitCode = 1;
@@ -31,7 +109,7 @@ async function snow() {
     // Contexto nuevo = sesión nueva: sessionStorage vacío.
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "no-preference" });
     const page = await context.newPage();
-    const t0 = Date.now();
+    const loaded = Date.now();
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded" });
 
     const sample = () =>
@@ -43,24 +121,28 @@ async function snow() {
         return { count: flakes.length, y: Math.round(avg(ys)), maxY: Math.round(Math.max(0, ...ys)), opacity: +avg(op).toFixed(2) };
       });
 
+    // El reloj de la nevada empieza cuando aparece el overlay, no al cargar: el
+    // chunk diferido tarda distinto según el motor (WebKit, más).
+    await page.waitForSelector("[data-snow] .snow-flake", { state: "attached", timeout: 5000 });
+    const t0 = Date.now();
+    console.log(`  la nieve empieza ${t0 - loaded}ms después de pedir la página`);
+
     const frames = [];
-    for (const at of [900, 2000, 3500, 5000, 6500, 8200]) {
+    for (const at of [700, 2000, 3500, 5000, 6500, 7600]) {
       await page.waitForTimeout(Math.max(0, at - (Date.now() - t0)));
       const s = await sample();
       frames.push({ at, ...s });
-      console.log(`  ~${String(at).padStart(4)}ms  copos ${String(s.count).padStart(2)}  y medio ${String(s.y).padStart(4)}px  y máx ${String(s.maxY).padStart(4)}px  opacidad ${s.opacity}`);
+      console.log(`  +${String(at).padStart(4)}ms  copos ${String(s.count).padStart(2)}  y medio ${String(s.y).padStart(4)}px  y máx ${String(s.maxY).padStart(4)}px  opacidad ${s.opacity}`);
       if (at === 2000 || at === 5000) {
-        await page.screenshot({ path: path.resolve("screenshots", `snow-${width}-${at}ms.png`) });
+        await page.screenshot({ path: path.resolve("screenshots", `snow-${width}-${engineName}-${at}ms.png`) });
       }
     }
 
-    const live = frames.filter((f) => f.at <= 6500);
-    // Arranca ~0.5s tras cargar y el chunk llega después: a los ~2s ya caen todos.
-    const full = frames.find((f) => f.at === 2000);
-    if (full.count !== expected) fail(`a los ~2s hay ${full.count} copos, se esperaban ${expected}`);
+    const live = frames.filter((f) => f.count > 0);
+    if (frames[0].count !== expected) fail(`al empezar hay ${frames[0].count} copos, se esperaban ${expected}`);
     if (!(live.at(-1).maxY > live[0].maxY + 100)) fail("los copos no bajan");
-    if (frames.at(-1).count !== 0) fail(`a los ~8.2s quedan ${frames.at(-1).count} copos montados`);
-    else console.log("  ✓ cae y se desmonta antes de ~8s");
+    if (frames.at(-1).count !== 0) fail(`a los ~7.6s de empezar quedan ${frames.at(-1).count} copos montados`);
+    else console.log("  ✓ cae y se desmonta a los ~7s de empezar");
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForTimeout(2000);
@@ -72,7 +154,12 @@ async function snow() {
     await page.goto(BASE + "/clases", { waitUntil: "networkidle" });
     const star = page.getByRole("button", { name: "Hacer nevar" });
     await star.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(400);
+    // Que React haya hidratado el botón: en WebKit un toque inmediato se perdía.
+    await page.waitForFunction(() => {
+      const el = document.querySelector("[data-snow-star]");
+      return el && Object.keys(el).some((k) => k.startsWith("__reactProps"));
+    });
+    await page.waitForTimeout(200);
     const box = await star.boundingBox();
     if (!box || box.width < 44 || box.height < 44) fail(`objetivo táctil de la estrella ${box?.width}×${box?.height}`);
     await star.click();

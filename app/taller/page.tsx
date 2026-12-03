@@ -11,7 +11,7 @@ import { whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Taller",
-  description: `${taller.titulo} en el ${taller.lugar}. ${taller.frecuencia}, aporte promocional de S/ 10 — inscripción por WhatsApp.`,
+  description: `${taller.titulo} en el ${taller.lugar} (${taller.distrito}). ${taller.frecuencia}, aporte promocional de S/ 10 — inscripción por WhatsApp.`,
   alternates: { canonical: "/taller" },
 };
 
@@ -32,7 +32,7 @@ export default function WorkshopPage() {
       {/* ══ CABECERA ══════════════════════════════════════════════════════
           El taller lleva el acento azul de la casa; la orquídea de una línea
           entra aquí como firma del evento. */}
-      <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
+      <section className="relative overflow-hidden pt-[calc(7rem+env(safe-area-inset-top))] pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
         <Container size="wide">
           <div className="grid items-start gap-14 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="lg:col-span-7 lg:pt-6">

@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SnowLoader } from "@/components/snow-loader";
+import { BackgroundFlakes } from "@/components/motifs";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { promoNavidad } from "@/lib/content";
 import { temporadaNavidenaActiva } from "@/lib/promo";
@@ -92,6 +93,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#f7f3ec",
   colorScheme: "light",
+  /* Pinta bajo el notch / Dynamic Island: sin esto `env(safe-area-inset-*)`
+     vale 0 en iOS y la cabecera, el menú y el botón flotante no se apartan. */
+  viewportFit: "cover",
   /* Sin `maximumScale`: el zoom nunca se bloquea. */
 };
 
@@ -120,6 +124,9 @@ export default function RootLayout({
         >
           Saltar al contenido
         </a>
+
+        {/* Temporada: copos de fondo, el papel (la nieve que cae es el evento). */}
+        {temporada && <BackgroundFlakes className="text-azure/[0.1]" />}
 
         <SiteHeader temporada={temporada} />
 
@@ -157,6 +164,7 @@ export default function RootLayout({
               hasMap: contact.studio.mapsUrl,
               telephone: contact.phoneDisplay,
               areaServed: [site.city, "Online"],
+              sameAs: [contact.instagramUrl],
               knowsAbout: ["Acroyoga", "Pilates", "Vinyasa Yoga", "Yoga para principiantes"],
             }),
           }}

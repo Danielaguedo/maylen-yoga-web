@@ -2,12 +2,21 @@ import Link from "next/link";
 import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button, TextLink } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
-import { Mandala, OrchidLine, Pines } from "@/components/motifs";
+import { OrchidLine, Pines } from "@/components/motifs";
 import { KusiNunaMark } from "@/components/brand";
-import { ArcMark, ArrowIcon, ClockIcon } from "@/components/icons";
-import { classes, mostrarTestimonios, promoNavidad, schedule, tallerActual, testimonials } from "@/lib/content";
+import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
+import {
+  classes,
+  datosMaylen,
+  mensajeReserva,
+  mostrarTestimonios,
+  promoNavidad,
+  schedule,
+  tallerActual,
+  testimonials,
+} from "@/lib/content";
 import { promoNavidadActiva, promoNavidadHasta, temporadaNavidenaActiva } from "@/lib/promo";
-import { contact, site } from "@/lib/site";
+import { contact, site, whatsappUrl } from "@/lib/site";
 
 export default function HomePage() {
   const promo = promoNavidadActiva();
@@ -16,16 +25,21 @@ export default function HomePage() {
   return (
     <>
       {/* ══ HERO ══════════════════════════════════════════════════════════
-          Móvil: el texto ocupa la primera pantalla completa y la foto llega
-          después, a sangre. Escritorio: rejilla asimétrica 7/5 con la foto
-          descolgada, para que la columna de texto respire por arriba. */}
-      <section className="relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-44">
+          Una sola retícula para los dos tamaños (un solo <h1>).
+          Móvil (<lg): la columna de texto es `display: contents`, así sus
+          piezas se ordenan con `order-*` alrededor de la foto: Eyebrow → foto
+          en arco anclada al borde derecho → titular montado sobre el pie de
+          la foto → frase corta → CTA de WhatsApp → avisos compactos. El ancho
+          de la foto depende del alto de pantalla (`svh`): a 390×844 el titular
+          y el CTA entran sin scroll — lo mide scripts/shoot.mjs.
+          Escritorio: la rejilla 7/5 de siempre, con el párrafo largo. */}
+      <section className="relative isolate overflow-hidden pt-[calc(4.75rem+env(safe-area-inset-top))] sm:pt-28 lg:pt-44">
         {/* Temporada: pinos de una línea en la esquina inferior izquierda —
-            bajo los avisos cortos, nunca detrás del párrafo de entrada. */}
+            bajo los avisos cortos, nunca detrás del titular ni del párrafo. */}
         {temporada && (
           <Pines
             delay={500}
-            className="absolute -left-16 bottom-0 -z-10 h-[20rem] w-[16rem] text-leaf/[0.13] sm:-left-8 lg:left-0 lg:h-[26rem] lg:w-[21rem]"
+            className="absolute -left-16 bottom-0 -z-10 h-[16rem] w-[13rem] text-leaf/[0.18] sm:-left-8 lg:left-0 lg:h-[26rem] lg:w-[21rem]"
           />
         )}
         {/* Arco fantasma: el motivo de marca, enorme y casi invisible.
@@ -37,139 +51,201 @@ export default function HomePage() {
         />
 
         <Container size="wide">
-          <div className="grid items-start gap-14 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-7 lg:pt-10">
-              <Eyebrow>
-                {site.city}, {site.country}
+          <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <div className="contents lg:col-span-7 lg:block lg:pt-10">
+              <Eyebrow immediate className="order-1">
+                {temporada ? "Temporada navideña · Arequipa y online" : `${site.city}, ${site.country}`}
               </Eyebrow>
 
-              <h1 className="mt-8 text-hero font-light">
-                <Reveal as="span" className="block">
+              {/* Montado sobre el pie de la foto en móvil (`-mt-*`, z-10): el
+                  degradado de papel al pie de la foto le da fondo legible. */}
+              <h1 className="relative z-10 order-3 -mt-12 text-hero font-light sm:-mt-16 lg:mt-8">
+                <Reveal immediate as="span" className="block">
                   Respira.
                 </Reveal>
-                <Reveal as="span" delay={110} className="block italic text-orchid-deep">
+                <Reveal immediate as="span" delay={110} className="block italic text-orchid-deep">
                   Muévete.
                 </Reveal>
-                <Reveal as="span" delay={220} className="block">
+                <Reveal immediate as="span" delay={220} className="block">
                   Vuelve a ti.
                 </Reveal>
               </h1>
 
-              <Reveal
+              {/* Móvil: una frase de dos líneas. El párrafo largo, sólo en escritorio. */}
+              <Reveal immediate
+                as="p"
+                delay={320}
+                className="order-4 mt-4 max-w-[30ch] text-lead font-light leading-snug text-bark-soft lg:hidden"
+              >
+                Yoga, pilates y acroyoga en {site.city} o desde donde estés.
+              </Reveal>
+              <Reveal immediate
                 as="p"
                 delay={340}
-                className="mt-9 max-w-[44ch] text-lead font-light text-bark-soft md:max-w-[58ch] lg:max-w-[44ch]"
+                className="mt-9 hidden max-w-[44ch] text-lead font-light text-bark-soft lg:block"
               >
                 Soy Maylen. Enseño yoga acrobático, pilates, vinyasa e iniciación en{" "}
                 {site.city} o desde donde estés — grupos de pocas personas, sesiones
                 privadas y clases en vivo, al ritmo del cuerpo con el que llegues hoy.
               </Reveal>
 
-              <Reveal delay={440} className="mt-11 flex flex-col gap-3.5 sm:flex-row sm:items-center">
-                <Button href="/clases">Ver las clases</Button>
-                <Button href="/contacto" variant="outline">
-                  Reservar un lugar
+              {/* Jerarquía de CTAs: reservar por WhatsApp es la acción principal
+                  en todos los tamaños; ver clases y precios, la secundaria. */}
+              <Reveal immediate delay={420} className="order-5 mt-6 flex flex-col gap-3 sm:flex-row sm:items-center lg:mt-11">
+                <a
+                  href={whatsappUrl(mensajeReserva)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cta
+                  data-hero-cta
+                  className="press group inline-flex min-h-14 w-full items-center justify-center gap-2.5 rounded-full bg-orchid px-5 text-center font-sans text-label font-medium uppercase leading-tight tracking-[0.1em] text-white transition-colors duration-300 hover:bg-orchid-deep sm:w-auto sm:gap-3 sm:px-7 sm:tracking-[0.16em]"
+                >
+                  <WhatsAppIcon className="h-5 w-5 shrink-0" />
+                  Reserva tu clase por WhatsApp
+                </a>
+                <Button href="/clases" variant="outline" className="w-full sm:w-auto">
+                  Ver clases y precios
                 </Button>
               </Reveal>
 
-              {/* Micro-datos: sitúan el negocio sin ocupar espacio */}
-              {/* Dónde, en una línea estilo Eyebrow con la marca de Kusi Nuna
-                  delante: el lugar acompaña; la protagonista es Maylen. */}
-              <Reveal delay={540} className="mt-12 flex flex-col gap-3">
-                <span className="flex items-center gap-2.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
+              {/* Dónde y cuándo + avisos, compactos y justo bajo el CTA. Los
+                  avisos son una línea cada uno, nunca una banda: el del taller
+                  lleva el filete azul (su firma), el de temporada va en verde
+                  de hoja para no duplicar el azul. */}
+              <div className="order-6 mt-7 flex flex-col items-start gap-2.5 lg:mt-12 lg:gap-3">
+                <Reveal immediate
+                  delay={500}
+                  className="flex items-center gap-2.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep"
+                >
                   <KusiNunaMark className="h-5 w-[1.2rem]" />
-                  Clases en el Centro de Yoga Kusi Nuna · y online
-                </span>
-                <span className="flex items-center gap-2.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
-                  <ClockIcon className="h-4 w-4 shrink-0" />
-                  Horarios flexibles
-                </span>
-              </Reveal>
-
-              {/* Avisos: cada uno una línea, nunca una banda. El del taller lleva
-                  el filete azul (su firma); el de temporada va en verde de hoja,
-                  para no duplicar el azul. Se apilan si conviven. */}
-              {promo && (
-                <Reveal delay={640} className="mt-10">
-                  <Link
-                    href="/clases#tarifas"
-                    className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-leaf/40 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-leaf hover:bg-leaf-veil"
-                  >
-                    <span className="shrink-0 rounded-full bg-leaf-deep px-3 py-1.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-white">
-                      {promoNavidad.etiqueta}
-                    </span>
-                    <span className="text-sm leading-snug text-bark">
-                      {promoNavidad.textoPromo} hasta el {promoNavidadHasta}
-                    </span>
-                    <ArrowIcon className="h-4 w-4 shrink-0 text-leaf-deep transition-transform duration-300 ease-out group-hover:translate-x-1" />
-                  </Link>
+                  <span>
+                    Kusi Nuna y online por Meet <span aria-hidden>·</span> Horarios flexibles
+                  </span>
                 </Reveal>
-              )}
 
-              {tallerActual.activo && tallerActual.mostrarPromoEnInicio && (
-                <Reveal delay={promo ? 720 : 640} className={promo ? "mt-3" : "mt-10"}>
-                  <Link
-                    href="/taller"
-                    className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-azure/35 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-azure hover:bg-azure-veil"
-                  >
-                    <span className="shrink-0 rounded-full bg-azure-deep px-3 py-1.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-white">
-                      Taller
-                    </span>
-                    <span className="text-sm leading-snug text-bark">{tallerActual.textoPromo}</span>
-                    <ArrowIcon className="h-4 w-4 shrink-0 text-azure-deep transition-transform duration-300 ease-out group-hover:translate-x-1" />
-                  </Link>
-                </Reveal>
-              )}
+                {promo && (
+                  <Reveal immediate delay={580} className="mt-2 max-w-full lg:mt-5">
+                    <Link
+                      href="/clases#tarifas"
+                      className="group inline-flex min-h-11 max-w-full items-center gap-3 rounded-full border border-leaf/40 py-1.5 pl-2 pr-4 transition-colors duration-500 ease-out hover:border-leaf hover:bg-leaf-veil"
+                    >
+                      <span className="shrink-0 rounded-full bg-leaf-deep px-3 py-1 font-sans text-label font-medium uppercase tracking-[0.16em] text-white">
+                        {promoNavidad.etiqueta}
+                      </span>
+                      <span className="text-sm leading-snug text-bark">
+                        {promoNavidad.textoPromo} hasta el {promoNavidadHasta}
+                      </span>
+                      <ArrowIcon className="h-4 w-4 shrink-0 text-leaf-deep transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                    </Link>
+                  </Reveal>
+                )}
+
+                {tallerActual.activo && tallerActual.mostrarPromoEnInicio && (
+                  <Reveal immediate delay={promo ? 660 : 580} className={`max-w-full ${promo ? "" : "mt-2 lg:mt-5"}`}>
+                    <Link
+                      href="/taller"
+                      className="group inline-flex min-h-11 max-w-full items-center gap-3 rounded-full border border-azure/35 py-1.5 pl-2 pr-4 transition-colors duration-500 ease-out hover:border-azure hover:bg-azure-veil"
+                    >
+                      <span className="shrink-0 rounded-full bg-azure-deep px-3 py-1 font-sans text-label font-medium uppercase tracking-[0.16em] text-white">
+                        Taller
+                      </span>
+                      <span className="text-sm leading-snug text-bark">{tallerActual.textoPromo}</span>
+                      <ArrowIcon className="h-4 w-4 shrink-0 text-azure-deep transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                    </Link>
+                  </Reveal>
+                )}
+              </div>
             </div>
 
-            <div className="lg:col-span-5">
-              {/* En tablet la foto pasa a apaisada y ocupa todo el ancho: a 768px
-                  una vertical centrada dejaba media pantalla vacía. El encuadre
-                  baja al 68% para que en 16:10 entren la cabeza y las piernas. */}
-              <PhotoSlot
-                caption="Maylen meditando bajo un árbol, luz natural — vertical 3:4"
-                src="/fotos/hero.webp"
-                alt="Maylen meditando sentada en el césped bajo un árbol, con los ojos cerrados y el rostro hacia la luz"
-                position="object-[50%_68%]"
-                depth
-                ratio="aspect-[4/5] md:aspect-[16/10] lg:aspect-[3/4]"
-                tone="leaf"
-                delay={260}
-                priority
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="mx-auto max-w-md md:max-w-none"
-              />
+            {/* La foto: en móvil un arco 4:5 de ~78vw anclado al borde derecho
+                (sale un poco del margen), con el ancho acotado por el alto de
+                pantalla para que el CTA entre en el primer pantallazo; un
+                degradado de papel al pie deja montar el titular encima. En
+                escritorio, la columna 5/12 de siempre (3:4). */}
+            <div className="order-2 mt-6 lg:order-none lg:col-span-5 lg:mt-0">
+              <div className="relative ml-auto -mr-3 w-[min(78vw,26rem,calc(42svh*0.8))] sm:-mr-5 lg:mr-0 lg:w-auto">
+                <PhotoSlot
+                  caption="Maylen meditando bajo un árbol, luz natural — vertical 3:4"
+                  src="/fotos/hero.webp"
+                  alt="Maylen meditando sentada en el césped bajo un árbol, con los ojos cerrados y el rostro hacia la luz"
+                  position="object-[50%_40%]"
+                  depth
+                  ratio="aspect-[4/5] lg:aspect-[3/4]"
+                  tone="leaf"
+                  delay={200}
+                  priority
+                  sizes="(max-width: 1024px) 78vw, 40vw"
+                />
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -inset-x-4 -bottom-4 h-[26%] bg-gradient-to-t from-sand via-sand/80 to-transparent lg:hidden"
+                />
+              </div>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* ══ BIENVENIDA ════════════════════════════════════════════════════ */}
-      <Section tone="sand" className="relative isolate overflow-hidden !pt-24 sm:!pt-32">
-        {/* Mandala fantasma: presencia de fondo, no ilustración. Se dibuja sola
-            detrás del texto, en verde muy tenue. `isolate` crea el contexto de
-            apilado para que el `-z-10` quede sobre el fondo de la banda, no debajo. */}
-        <Mandala
-          delay={200}
-          className="absolute left-1/2 top-1/2 -z-10 h-[26rem] w-[26rem] -translate-x-1/2 -translate-y-1/2 text-leaf/[0.16] sm:h-[34rem] sm:w-[34rem]"
-        />
-        <Container size="narrow">
-          <Reveal className="flex justify-center">
-            <ArcMark className="h-9 w-9 text-leaf" />
-          </Reveal>
-          <Reveal
-            as="p"
-            delay={120}
-            className="mt-10 text-center font-display text-2xl font-light leading-[1.5] text-bark sm:text-3xl lg:text-[2.1rem]"
-          >
-            No hace falta tocarse los pies ni saber respirar de una forma especial.
-            Hace falta{" "}
-            <span className="italic text-orchid-deep">llegar</span>. Del resto nos
-            encargamos juntas, sin prisa.
-          </Reveal>
-          <Reveal delay={240} className="mt-10 flex justify-center">
-            <TextLink href="/sobre-maylen">Conoce a Maylen</TextLink>
-          </Reveal>
+      {/* ══ MAYLEN ════════════════════════════════════════════════════════
+          Quién da la clase, junto a su arco: nombre, dónde enseña, tres datos
+          numerados (sólo hechos confirmados; ver `datosMaylen`) y la acción. */}
+      <Section tone="sand" className="!pt-24 sm:!pt-32">
+        <Container size="wide">
+          <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+            <div className="lg:col-span-5">
+              <PhotoSlot
+                caption="Maylen acompañando una postura invertida — vertical 4:5"
+                src="/fotos/sobre-maylen.webp"
+                alt="Maylen sonríe mientras sostiene las piernas de una alumna en una postura invertida sobre la esterilla, en el parque"
+                ratio="aspect-[4/5]"
+                tone="orchid"
+                sizes="(max-width: 1024px) 90vw, 40vw"
+                className="mx-auto max-w-sm lg:max-w-none"
+              />
+            </div>
+
+            <div className="lg:col-span-6 lg:col-start-7">
+              <Eyebrow>Profesora de yoga · Centro Kusi Nuna, {site.city}</Eyebrow>
+              <Reveal as="h2" delay={80} className="mt-6 text-display font-light">
+                Maylen Aguedo
+              </Reveal>
+              <Reveal as="p" delay={160} className="mt-6 max-w-[44ch] text-lead font-light text-bark-soft">
+                No hace falta tocarse los pies ni saber respirar de una forma especial.
+                Hace falta <span className="italic text-orchid-deep">llegar</span>; del
+                resto nos encargamos juntas, sin prisa.
+              </Reveal>
+
+              {/* TODO(Maylen): años enseñando y formación certificada — pendientes
+                  de confirmar (ver `datosMaylen` en lib/content.ts). */}
+              <ol className="mt-10">
+                {datosMaylen.map((dato, index) => (
+                  <li key={dato.index}>
+                    <Rule delay={index * 70} />
+                    <Reveal delay={index * 70 + 60} className="flex items-baseline gap-5 py-5">
+                      <IndexNumber>{dato.index}</IndexNumber>
+                      <div>
+                        <p className="font-display text-xl font-light text-bark sm:text-2xl">{dato.titulo}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-bark-soft">{dato.detalle}</p>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+                <li aria-hidden>
+                  <Rule delay={datosMaylen.length * 70} />
+                </li>
+              </ol>
+
+              <Reveal
+                delay={320}
+                className="mt-9 flex flex-col items-start gap-x-8 gap-y-3 sm:flex-row sm:items-center"
+              >
+                <Button href={whatsappUrl("Hola Maylen, quería escribirte sobre tus clases.")} external cta>
+                  Escríbele a Maylen
+                </Button>
+                <TextLink href="/sobre-maylen">Conoce su historia</TextLink>
+              </Reveal>
+            </div>
+          </div>
         </Container>
       </Section>
 

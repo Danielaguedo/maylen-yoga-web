@@ -5,7 +5,7 @@ import { PhotoSlot } from "@/components/photo-slot";
 import { Mandala } from "@/components/motifs";
 import { ArcMark } from "@/components/icons";
 import { principles, training } from "@/lib/content";
-import { site } from "@/lib/site";
+import { site, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sobre Maylen",
@@ -18,7 +18,7 @@ export default function AboutPage() {
   return (
     <>
       {/* ══ CABECERA ══════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden pt-28 sm:pt-36 lg:pt-44">
+      <section className="relative overflow-hidden pt-[calc(7rem+env(safe-area-inset-top))] sm:pt-36 lg:pt-44">
         <div
           aria-hidden
           className="veil pointer-events-none absolute -left-1/3 top-24 -z-10 h-[32rem] w-[32rem] bg-sand-deep sm:h-[38rem] sm:w-[38rem] lg:-left-48 lg:h-[46rem] lg:w-[46rem]"
@@ -83,7 +83,10 @@ export default function AboutPage() {
             mi forma de enseñar más que cualquier certificación.
           </Reveal>
 
-          <Reveal as="p" delay={230} className="mt-7 leading-[1.85] text-bark-soft">
+          {/* Una pausa: en móvil la historia son casi dos pantallas de texto. */}
+          <Rule delay={200} className="mt-10 max-w-24" />
+
+          <Reveal as="p" delay={230} className="mt-10 leading-[1.85] text-bark-soft">
             Hoy doy mis clases presenciales en el Centro de Yoga Kusi Nuna, en Cerro
             Colorado, y en vivo por Meet para quien está lejos de {site.city}. Los
             grupos son de seis y eso me gusta: puedo verte, puedo corregirte por tu nombre y
@@ -99,6 +102,12 @@ export default function AboutPage() {
           >
             Enseño para que la clase te sirva el martes por la tarde, cuando cargues las
             bolsas o te agaches a atarte los zapatos. Lo demás es decoración.
+          </Reveal>
+
+          <Reveal delay={360} className="mt-12">
+            <Button href={whatsappUrl("Hola Maylen, leí tu historia y quería escribirte.")} external cta>
+              Escríbele a Maylen
+            </Button>
           </Reveal>
         </Container>
       </Section>

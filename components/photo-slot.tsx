@@ -110,7 +110,9 @@ export function PhotoSlot({
   );
 
   return (
-    <Reveal variant="fade" delay={delay} className={`relative ${ratio} ${className}`}>
+    /* `priority` = foto de cabecera, siempre en el primer pantallazo: se
+       revela al montar, sin esperar al observer. */
+    <Reveal variant="fade" delay={delay} immediate={priority} className={`relative ${ratio} ${className}`}>
       {depth ? <Depth className="h-full w-full">{frame}</Depth> : frame}
     </Reveal>
   );

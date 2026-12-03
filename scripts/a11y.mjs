@@ -15,18 +15,20 @@
  *   · alt en imágenes, nombre accesible en enlaces y botones
  *   · rel="noopener" en enlaces externos
  *   · atributo lang en <html>
+ *   · contraste del texto que pasa sobre un motivo (`[data-motif]`: copos de
+ *     fondo, pinos): el peor caso es un píxel de texto sobre un trazo, así que
+ *     se mide contra el color del trazo compuesto sobre el fondo del texto.
+ *
+ * Recorre la matriz de scripts/devices.mjs (iPhones en WebKit).
+ *   DEVICES=iphone-se,desktop node scripts/a11y.mjs   → sólo esos
  */
 
-import { chromium } from "playwright";
+import { browserPool, contextOptions, engineOf, selectedDevices } from "./devices.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3001";
 
 const ROUTES = ["/", "/clases", "/taller", "/sobre-maylen", "/contacto"];
-const VIEWPORTS = [
-  { name: "mobile", width: 375, height: 812 },
-  { name: "tablet", width: 768, height: 1024 },
-  { name: "desktop", width: 1440, height: 900 },
-];
+const VIEWPORTS = selectedDevices();
 
 /** Reveals are scroll-triggered; audit the final state, not the hidden one. */
 async function settle(page) {
@@ -93,6 +95,24 @@ function audit() {
 
   const issues = [];
 
+  /**
+   * Motivos de fondo. Los copos van en una capa `position: fixed`: cualquier
+   * texto puede pasarles por encima al hacer scroll, así que cuentan para todo
+   * texto que comparta su franja horizontal y esté sobre el papel (en una banda
+   * tintada el copo queda tapado). Los pinos cuentan donde de verdad se cruzan.
+   */
+  const motifs = [...document.querySelectorAll("[data-motif]")].flatMap((m) => {
+    const fixed = getComputedStyle(m).position === "fixed";
+    const svgs = m.matches("svg") ? [m] : [...m.querySelectorAll("svg")];
+    return svgs
+      .filter((svg) => svg.getClientRects().length && getComputedStyle(svg).display !== "none")
+      .map((svg) => ({ rect: svg.getBoundingClientRect(), color: getComputedStyle(svg).color, fixed }));
+  });
+  const paperBg = getComputedStyle(document.body).backgroundColor;
+  const overlaps = (a, b, horizontalOnly) =>
+    a.left < b.right && b.left < a.right && (horizontalOnly || (a.top < b.bottom && b.top < a.bottom));
+  let motifChecks = 0;
+
   document.querySelectorAll("h1,h2,h3,p,li,a,span,dt,dd,blockquote,figcaption,button").forEach((el) => {
     if (!el.textContent.trim() || el.getAttribute("aria-hidden") === "true") return;
     // Only elements holding their own text node; skip pure wrappers.
@@ -105,11 +125,27 @@ function audit() {
     const size = parseFloat(cs.fontSize);
     const weight = parseInt(cs.fontWeight) || 400;
     const need = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
-    const value = ratio(cs.color, bgOf(el));
+    const bg = bgOf(el);
+    const value = ratio(cs.color, bg);
     if (value < need - 0.005) {
       issues.push(`contrast ${value.toFixed(2)}:1 < ${need}  "${el.textContent.trim().slice(0, 38)}" @${Math.round(size)}px`);
     }
+
+    for (const motif of motifs) {
+      if (motif.fixed && bg !== paperBg) continue;
+      if (!overlaps(rect, motif.rect, motif.fixed)) continue;
+      const [r, g, b] = flatten(motif.color, bg);
+      const over = ratio(cs.color, `rgb(${r}, ${g}, ${b})`);
+      motifChecks++;
+      if (over < need - 0.005) {
+        issues.push(
+          `contrast over motif ${over.toFixed(2)}:1 < ${need}  "${el.textContent.trim().slice(0, 38)}" @${Math.round(size)}px`,
+        );
+        break;
+      }
+    }
   });
+  issues.motifChecks = motifChecks;
 
   document.querySelectorAll("a[href],button").forEach((el) => {
     const rect = el.getBoundingClientRect();
@@ -156,21 +192,30 @@ function audit() {
 
   if (!document.documentElement.lang) issues.push("<html> has no lang attribute");
 
-  return issues;
+  return { issues, motifChecks: issues.motifChecks };
 }
 
-const browser = await chromium.launch();
+const pool = browserPool();
 let total = 0;
+let motifTotal = 0;
 
 for (const vp of VIEWPORTS) {
-  const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+  const engine = engineOf(vp);
+  const browser = await pool.get(engine);
+  const context = await browser.newContext(contextOptions(vp));
+  await context.addInitScript(() => {
+    try {
+      sessionStorage.setItem("maylen:nieve", "1");
+    } catch {}
+  });
   const page = await context.newPage();
 
   for (const route of ROUTES) {
     await page.goto(BASE + route, { waitUntil: "networkidle" });
     await settle(page);
 
-    const issues = await page.evaluate(audit);
+    const { issues, motifChecks } = await page.evaluate(audit);
+    motifTotal += motifChecks;
 
     // The skip link is 1px until focused — assert it becomes a real target.
     const skip = page.locator('a[href="#contenido"]').first();
@@ -186,17 +231,17 @@ for (const vp of VIEWPORTS) {
 
     total += issues.length;
     const status = issues.length ? `✗ ${issues.length}` : "✓";
-    console.log(`${status}  ${route.padEnd(15)} ${vp.name} (${vp.width}px)`);
+    console.log(`${status}  ${route.padEnd(15)} ${vp.name.padEnd(18)} ${engine.padEnd(8)} ${vp.width}×${vp.height}`);
     issues.forEach((i) => console.log(`     ${i}`));
   }
 
   await context.close();
 }
 
-await browser.close();
+await pool.close();
 
 if (total) {
-  console.error(`\n✗ ${total} accessibility issue(s) across ${ROUTES.length} routes × ${VIEWPORTS.length} widths`);
+  console.error(`\n✗ ${total} accessibility issue(s) across ${ROUTES.length} routes × ${VIEWPORTS.length} devices`);
   process.exit(1);
 }
-console.log(`\n✓ clean — ${ROUTES.length} routes × ${VIEWPORTS.length} widths`);
+console.log(`\n✓ clean — ${ROUTES.length} routes × ${VIEWPORTS.length} devices · ${motifTotal} text-over-motif pairs measured`);

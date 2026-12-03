@@ -4,7 +4,7 @@ import { Button, Container, Eyebrow } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[70vh] items-center py-32">
+    <div className="flex min-h-[70svh] items-center py-32">
       <Container size="narrow" className="text-center">
         <Reveal className="flex justify-center">
           <ArcMark className="h-10 w-10 text-leaf" />

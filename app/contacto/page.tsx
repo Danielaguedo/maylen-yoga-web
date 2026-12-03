@@ -102,7 +102,7 @@ export default function ContactPage() {
   return (
     <>
       {/* ══ CABECERA ══════════════════════════════════════════════════════ */}
-      <section className="pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
+      <section className="pt-[calc(7rem+env(safe-area-inset-top))] pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
         <Container size="wide">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">

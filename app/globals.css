@@ -275,7 +275,7 @@
  * su padre se revela; sin JS o con `reduced-motion` quedan en el estado final.
  */
 .breathe {
-  opacity: 0.7;
+  opacity: 0.9;
 }
 
 [data-visible="true"] .breathe {
@@ -285,10 +285,10 @@
 @keyframes breathe {
   0%,
   100% {
-    opacity: 0.7;
+    opacity: 0.9;
   }
   50% {
-    opacity: 0.2;
+    opacity: 0.3;
   }
 }
 
@@ -315,14 +315,26 @@
     opacity: 0.95;
   }
   50% {
-    transform: translate3d(calc(var(--drift) * -0.4), 54vh, 0) rotate(calc(var(--rot) * 0.5));
+    transform: translate3d(calc(var(--drift) * -0.4), 54lvh, 0) rotate(calc(var(--rot) * 0.5));
   }
   85% {
     opacity: 0.85;
   }
   100% {
-    transform: translate3d(var(--drift), 108vh, 0) rotate(var(--rot));
+    transform: translate3d(var(--drift), 108lvh, 0) rotate(var(--rot));
     opacity: 0;
+  }
+}
+
+/* Copos de fondo: sólo giran, lentísimo (≥120s por vuelta). `lvh` en la nieve:
+   cae hasta el alto máximo de pantalla aunque la barra de Safari se esconda. */
+.flake-turn {
+  animation: flake-turn var(--turn, 160s) linear infinite var(--turn-dir, normal);
+}
+
+@keyframes flake-turn {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -563,6 +575,7 @@
   }
 
   [data-visible="true"] .breathe,
+  .flake-turn,
   .snow-flake,
   .star-spin,
   .star-glow,

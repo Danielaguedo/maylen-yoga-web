@@ -33,7 +33,9 @@ export function Section({
   as?: "section" | "div";
 }) {
   const tones = {
-    sand: "bg-sand text-bark",
+    /* Sin fondo propio: el papel es el del <body> (mismo color). Así la capa
+       fija de copos de temporada se ve a través, como textura del papel. */
+    sand: "text-bark",
     deep: "bg-sand-deep text-bark",
     veil: "bg-leaf-veil text-bark", // green tint band
     azure: "bg-azure-veil text-bark", // blue tint band — the secondary voice
@@ -62,11 +64,14 @@ export function Eyebrow({
   tone = "leaf",
   className = "",
   delay = 0,
+  immediate = false,
 }: {
   children: ReactNode;
   tone?: "leaf" | "orchid" | "azure" | "light";
   className?: string;
   delay?: number;
+  /** En el primer pantallazo: se revela al montar (ver `Reveal`). */
+  immediate?: boolean;
 }) {
   const colour =
     tone === "orchid"
@@ -79,7 +84,7 @@ export function Eyebrow({
   const dash = tone === "light" ? "bg-leaf-light/60" : "bg-current/45";
 
   return (
-    <Reveal delay={delay} className={`flex items-center gap-3 ${colour} ${className}`}>
+    <Reveal delay={delay} immediate={immediate} className={`flex items-center gap-3 ${colour} ${className}`}>
       <span aria-hidden className={`h-px w-8 ${dash}`} />
       <span className="font-sans text-label font-medium uppercase tracking-[0.16em]">
         {children}

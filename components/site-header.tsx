@@ -104,13 +104,15 @@ export function SiteHeader({ temporada = false }: { temporada?: boolean }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ease-out ${
+      /* `env(safe-area-inset-*)`: bajo el notch / Dynamic Island (con
+         `viewportFit: "cover"` en el layout) la barra baja lo justo. */
+      className={`fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] transition-colors duration-500 ease-out ${
         scrolled && !open
           ? "border-b border-leaf/25 bg-sand/85 backdrop-blur-md"
           : "border-b border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 w-full max-w-[86rem] items-center justify-between px-6 sm:px-8 lg:h-20 lg:px-12">
+      <div className="mx-auto flex h-16 w-full max-w-[86rem] items-center justify-between pr-[max(1.5rem,env(safe-area-inset-right))] pl-[max(1.5rem,env(safe-area-inset-left))] sm:px-8 lg:h-20 lg:px-12">
         {/* Wordmark */}
         <Link
           href="/"
@@ -172,7 +174,7 @@ export function SiteHeader({ temporada = false }: { temporada?: boolean }) {
         id="menu-movil"
         ref={panelRef}
         hidden={!open}
-        className="fixed inset-0 top-16 z-40 flex flex-col bg-sand lg:hidden"
+        className="fixed inset-0 top-[calc(4rem+env(safe-area-inset-top))] z-40 flex flex-col bg-sand lg:hidden"
       >
         <nav aria-label="Principal (móvil)" className="flex-1 overflow-y-auto px-6 pt-8">
           {temporada && <MenuTwig />}

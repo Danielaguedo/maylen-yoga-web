@@ -37,8 +37,8 @@ export const contact = {
    */
   email: "" as string,
 
-  instagramHandle: "@maylen.yoga", // PLACEHOLDER
-  instagramUrl: "https://instagram.com/maylen.yoga", // PLACEHOLDER
+  instagramHandle: "@maylenaguedoflores",
+  instagramUrl: "https://www.instagram.com/maylenaguedoflores/",
 
   /**
    * Dónde da Maylen sus clases presenciales. Kusi Nuna es el lugar; el sitio y

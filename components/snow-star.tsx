@@ -10,11 +10,11 @@ const STAR =
 
 function StarMark({ spin = 0 }: { spin?: number }) {
   return (
-    <svg aria-hidden viewBox="-12 -12 24 24" className="h-6 w-6 overflow-visible">
+    <svg aria-hidden viewBox="-12 -12 24 24" className="h-7 w-7 overflow-visible">
       {/* Brillo: un halo de puntos de luz que se enciende con cada giro. */}
       <circle key={`glow-${spin}`} r="10" className={spin ? "star-glow" : "opacity-0"} fill="var(--color-gold)" />
       <g key={`spin-${spin}`} className={spin ? "star-spin" : undefined}>
-        <path d={STAR} fill="var(--color-sand-veil)" stroke="var(--color-gold)" strokeWidth={1.4} strokeLinejoin="round" />
+        <path d={STAR} fill="var(--color-gold)" fillOpacity={0.4} stroke="var(--color-gold)" strokeWidth={1.6} strokeLinejoin="round" />
       </g>
     </svg>
   );

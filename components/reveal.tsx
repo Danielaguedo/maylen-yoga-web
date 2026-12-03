@@ -16,6 +16,12 @@ type RevealProps = {
   delay?: number;
   as?: ElementType;
   className?: string;
+  /**
+   * Se revela al montar, sin esperar al observer. Para lo que ya está en el
+   * primer pantallazo: con `rootMargin` -10%, un CTA en el último 10% de una
+   * pantalla baja (iPhone SE) se quedaba oculto hasta hacer scroll.
+   */
+  immediate?: boolean;
 };
 
 /**
@@ -35,6 +41,7 @@ export function Reveal({
   delay = 0,
   as: Tag = "div",
   className,
+  immediate = false,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
@@ -43,6 +50,13 @@ export function Reveal({
     if (!node) return;
 
     const show = () => node.setAttribute("data-visible", "true");
+
+    // Above the fold: one frame in the hidden state, then reveal, so the
+    // transition (and its stagger delay) still plays.
+    if (immediate) {
+      const frame = requestAnimationFrame(() => requestAnimationFrame(show));
+      return () => cancelAnimationFrame(frame);
+    }
 
     // No IntersectionObserver, or the visitor asked for less motion: show now.
     if (
@@ -76,7 +90,7 @@ export function Reveal({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [immediate]);
 
   const motionAttr =
     variant === "rule" ? { "data-rule": "" } : { "data-reveal": variant === "fade" ? "fade" : "" };

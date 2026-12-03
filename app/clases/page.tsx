@@ -25,7 +25,7 @@ export default function ClassesPage() {
   return (
     <>
       {/* ══ CABECERA ══════════════════════════════════════════════════════ */}
-      <section className="pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
+      <section className="pt-[calc(7rem+env(safe-area-inset-top))] pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
         <Container size="wide">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
@@ -128,6 +128,15 @@ export default function ClassesPage() {
                       <p className="font-sans text-label font-medium uppercase tracking-[0.16em] text-bark-soft">
                         Nivel · {klass.level}
                       </p>
+                      {/* Cada clase termina con su acción: en móvil, la página es
+                          larga y no hay que volver arriba para reservar. */}
+                      <TextLink
+                        href={whatsappUrl(`Hola Maylen, quiero reservar una clase de ${klass.name}. ¿Qué horarios tienes?`)}
+                        external
+                        className="mt-3"
+                      >
+                        Reservar {klass.name.toLowerCase()}
+                      </TextLink>
                     </Reveal>
                   </div>
                 </article>
@@ -172,9 +181,13 @@ export default function ClassesPage() {
                     <p className="mt-5 max-w-[42ch] leading-relaxed text-bark-soft">
                       {modalidad.descripcion}
                     </p>
-                    {modalidad === modalidades.online && (
+                    {modalidad === modalidades.online ? (
                       <TextLink href={whatsappUrl(mensajeOnline)} external className="mt-4">
                         Pedir una clase online
+                      </TextLink>
+                    ) : (
+                      <TextLink href={contact.studio.mapsUrl} external className="mt-4">
+                        Cómo llegar
                       </TextLink>
                     )}
                   </Reveal>
@@ -241,6 +254,13 @@ export default function ClassesPage() {
                     {format.priceNote}
                   </span>
                 </div>
+                <TextLink
+                  href={whatsappUrl(`Hola Maylen, me interesa una ${format.name.toLowerCase()}. ¿Cómo reservo?`)}
+                  external
+                  className="mt-4 self-start"
+                >
+                  Pedir {format.name.toLowerCase()}
+                </TextLink>
               </Reveal>
               );
             })}
@@ -255,7 +275,7 @@ export default function ClassesPage() {
         {temporada && (
           <Pines
             delay={300}
-            className="absolute -right-14 bottom-0 -z-10 h-[14rem] w-[12rem] text-leaf/[0.13] lg:right-auto lg:left-4 lg:h-[24rem] lg:w-[20rem]"
+            className="absolute -right-14 bottom-0 -z-10 h-[14rem] w-[12rem] text-leaf/[0.18] lg:right-auto lg:left-4 lg:h-[24rem] lg:w-[20rem]"
           />
         )}
         {promo && (

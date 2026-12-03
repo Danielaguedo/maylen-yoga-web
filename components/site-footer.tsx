@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { KusiNunaLogo } from "./brand";
 import { ArrowIcon, InstagramIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "./icons";
-import { Pines } from "./motifs";
+import { BarkFlakes, Pines } from "./motifs";
 import { Container } from "./ui";
 import { temporadaNavidenaActiva } from "@/lib/promo";
 import { contact, nav, site, whatsappUrl } from "@/lib/site";
@@ -22,17 +22,21 @@ export function SiteFooter() {
 
   return (
     <footer className="relative isolate overflow-hidden bg-bark text-sand">
-      {/* Temporada: pinos de una línea en leaf-light al 40%. En móvil, arriba
-          a la derecha, junto al logo (abajo cruzaban el copyright); desde `lg`,
-          en la esquina inferior derecha, que allí queda libre. `isolate` para
-          que el `-z-10` quede sobre el fondo bark. */}
+      {/* Temporada: pinos de una línea en leaf-light al 16%. Más opacos, el
+          texto claro del pie que les pasa por encima bajaba de AA (2.9:1 a
+          40%; lo mide scripts/a11y.mjs). En móvil van arriba a la derecha,
+          junto al logo; desde `lg`, en la esquina inferior derecha. `isolate`
+          para que el `-z-10` quede sobre el fondo bark. */}
       {temporada && (
         <Pines
           delay={200}
-          className="absolute -right-8 top-10 -z-10 h-[13rem] w-[11rem] text-leaf-light/40 sm:right-4 lg:top-auto lg:right-16 lg:-bottom-6 lg:h-[22rem] lg:w-[18rem]"
+          className="absolute -right-8 top-10 -z-10 h-[13rem] w-[11rem] text-leaf-light/[0.16] sm:right-4 lg:top-auto lg:right-16 lg:-bottom-6 lg:h-[22rem] lg:w-[18rem]"
         />
       )}
-      <Container size="wide" className="py-16 sm:py-20">
+      {temporada && <BarkFlakes className="text-sand-muted/15" />}
+      {/* `pb-28` bajo `lg`: el botón flotante de WhatsApp nunca tapa la
+          última línea de la página. */}
+      <Container size="wide" className="pt-16 pb-28 sm:pt-20 lg:pb-20">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Marca */}
           <div className="lg:col-span-4">
@@ -129,10 +133,12 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Instagram — una selección de fotos de clase */}
+          {/* Fotos reales de clase (/public/fotos) en sus arcos, enlazando al
+              perfil. El título dice lo que son — fotos de clase — y el enlace de
+              texto dice adónde llevan: nada que pase por un post de Instagram. */}
           <div className="lg:col-span-2">
             <h2 className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-light">
-              En Instagram
+              Fotos de clase
             </h2>
             <a
               href={contact.instagramUrl}
@@ -156,6 +162,15 @@ export function SiteFooter() {
                   />
                 </span>
               ))}
+            </a>
+            <a
+              href={contact.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-draw mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-sand transition-colors duration-300 hover:text-orchid-light"
+            >
+              Más en Instagram
+              <ArrowIcon className="h-3.5 w-3.5 shrink-0" />
             </a>
           </div>
         </div>
