@@ -92,8 +92,8 @@ const steps = [
   },
   {
     index: "03",
-    title: "Vienes",
-    body: "Te paso la dirección exacta y qué traer. Ropa cómoda y poco más: las esterillas están aquí.",
+    title: "Practicamos",
+    body: "Te paso la ubicación de Kusi Nuna y qué traer —ropa cómoda y poco más, las esterillas están ahí— o el enlace de Meet si practicas desde casa.",
   },
 ] as const;
 
@@ -127,7 +127,8 @@ export default function ContactPage() {
       <Section tone="sand" className="!pt-4">
         <Container size="wide">
           <ul className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-            {channels.map((channel, index) => {
+            {/* Sin correo configurado no se pinta la tarjeta: nada de `mailto:` vacío. */}
+            {channels.filter((channel) => channel.id !== "correo" || contact.email).map((channel, index) => {
               const Icon = channel.icon;
 
               return (
@@ -244,12 +245,12 @@ export default function ContactPage() {
                 eyebrow="El estudio"
                 title={
                   <>
-                    Una casa,
+                    Un centro pequeño,
                     <br />
                     <span className="italic text-orchid-deep">no un gimnasio</span>
                   </>
                 }
-                lead={`El estudio está en ${contact.neighbourhood}. Comparto la dirección exacta por WhatsApp cuando confirmamos la clase — es mi casa, y prefiero que sea así.`}
+                lead={`Doy mis clases presenciales en el ${contact.studio.name}, en ${contact.studio.zone}. Te paso la ubicación exacta por WhatsApp cuando confirmamos la clase; si estás lejos, practicamos en vivo por Google Meet.`}
               />
 
               <dl className="mt-12">
@@ -260,11 +261,12 @@ export default function ContactPage() {
                     <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
                       Dónde
                     </dt>
-                    <dd className="mt-1.5 text-bark">
-                      {contact.neighbourhood} · {site.country}
+                    <dd className="mt-1.5 text-bark">{contact.studio.name}</dd>
+                    <dd className="mt-0.5 text-sm text-bark">
+                      {contact.studio.zone}, {contact.studio.city} · {site.country}
                     </dd>
                     <dd className="mt-1 text-sm text-bark-soft">
-                      También voy a domicilio para sesiones privadas.
+                      También voy a domicilio para sesiones privadas, o nos vemos por Meet.
                     </dd>
                   </div>
                 </Reveal>

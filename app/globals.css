@@ -225,6 +225,16 @@
   transition-delay: var(--reveal-delay, 0ms);
 }
 
+/* Trazos en un SVG estirado (`preserveAspectRatio="none"` + `non-scaling-stroke`:
+   la guirnalda, el tachado). Chrome mide ese trazo en pantalla y sale más largo
+   que su `pathLength`, así que un guion de 1 dejaba el final sin dibujar. Con 2
+   sobra para cualquier estiramiento. Va antes de la regla visible: a igual
+   especificidad, gana la que viene después. */
+[data-draw="stretch"] {
+  stroke-dasharray: 2;
+  stroke-dashoffset: 2;
+}
+
 [data-draw][data-visible="true"],
 [data-visible="true"] [data-draw] {
   stroke-dashoffset: 0;
@@ -239,6 +249,30 @@
 
 [data-visible="true"] [data-arch-inner] {
   transform: scale(1);
+}
+
+/**
+ * Puntos de la guirnalda de temporada (components/motifs.tsx → Garland).
+ * Respiran sólo con `opacity`, ≥3s y escalonados con `--breathe-delay`: se
+ * notan de reojo, nunca parpadean. Sólo empiezan cuando su padre se revela;
+ * sin JS (sin `data-visible`) o con `reduced-motion` quedan quietos en su
+ * estado final.
+ */
+.breathe {
+  opacity: 0.55;
+}
+
+[data-visible="true"] .breathe {
+  animation: breathe 3.6s ease-in-out var(--breathe-delay, 0ms) infinite alternate both;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 0.55;
+  }
 }
 
 /* Underline that draws in from the left on hover/focus */
@@ -270,6 +304,31 @@
   transform: scaleX(1);
 }
 
+/* ==========================================================================
+   DEPTH — relieve táctil (components/depth.tsx)
+   El plano se inclina ≤2.5° hacia el cursor y el filete del arco vive en otro
+   plano (translateZ), así se separa de la foto al inclinarse. Sólo transform:
+   sin sombras ni reflow. Sólo con cursor fino y sin `reduced-motion`; fuera de
+   eso el marcado queda plano, idéntico al de siempre.
+   ========================================================================== */
+
+.depth {
+  perspective: 1000px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .depth-plane {
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.7s var(--ease-settle);
+  }
+
+  /* Hundido 24px y reescalado 1024/1000: en reposo mide lo mismo que en plano. */
+  .depth-plane [data-depth-echo] {
+    transform: translateZ(-24px) scale(1.024);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -291,12 +350,22 @@
     transform: none;
   }
 
+  .depth-plane,
+  .depth-plane [data-depth-echo] {
+    transform: none;
+  }
+
   [data-rule] {
     transform: scaleX(1);
   }
 
-  [data-draw] {
+  [data-draw],
+  [data-draw="stretch"] {
     stroke-dashoffset: 0;
+  }
+
+  [data-visible="true"] .breathe {
+    animation: none;
   }
 
   [data-arch-inner] {

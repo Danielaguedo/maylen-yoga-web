@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArcMark, InstagramIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "./icons";
+import { KusiNunaLogo } from "./brand";
+import { InstagramIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "./icons";
 import { Container } from "./ui";
 import { contact, nav, site, whatsappUrl } from "@/lib/site";
 
@@ -22,12 +23,11 @@ export function SiteFooter() {
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Marca */}
           <div className="lg:col-span-4">
-            <div className="flex items-center gap-2.5">
-              <ArcMark className="h-6 w-6 text-leaf-light" />
-              <span className="font-display text-xl font-normal tracking-tight">
-                Maylen Aguedo
-              </span>
-            </div>
+            {/* Logo completo: a este tamaño «CENTRO DE YOGA» todavía se lee. */}
+            <KusiNunaLogo className="h-36 w-[10.3rem] text-sand/90" />
+            <p className="mt-6 font-display text-xl font-normal tracking-tight">
+              Maylen Aguedo
+            </p>
             <p className="mt-5 max-w-[32ch] font-display text-2xl font-light italic leading-snug text-sand/90">
               Respira. Muévete. Vuelve a ti.
             </p>
@@ -72,15 +72,17 @@ export function SiteFooter() {
                   {contact.phoneDisplay}
                 </a>
               </li>
-              <li>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="group flex min-h-11 items-center gap-3 break-all text-sand transition-colors duration-300 hover:text-orchid-light"
-                >
-                  <MailIcon className="h-[18px] w-[18px] shrink-0 text-leaf-light transition-colors duration-300 group-hover:text-orchid-light" />
-                  {contact.email}
-                </a>
-              </li>
+              {contact.email && (
+                <li>
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="group flex min-h-11 items-center gap-3 break-all text-sand transition-colors duration-300 hover:text-orchid-light"
+                  >
+                    <MailIcon className="h-[18px] w-[18px] shrink-0 text-leaf-light transition-colors duration-300 group-hover:text-orchid-light" />
+                    {contact.email}
+                  </a>
+                </li>
+              )}
               <li>
                 <a
                   href={contact.instagramUrl}
@@ -94,7 +96,7 @@ export function SiteFooter() {
               </li>
               <li className="flex min-h-11 items-center gap-3 text-sand-muted">
                 <MapPinIcon className="h-[18px] w-[18px] shrink-0 text-leaf-light" />
-                {contact.neighbourhood}
+                {contact.location}
               </li>
             </ul>
           </div>

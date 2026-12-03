@@ -133,7 +133,7 @@ export function IndexNumber({ children, className = "" }: { children: ReactNode;
   return (
     <span
       aria-hidden
-      className={`font-display text-2xl font-light leading-none text-orchid-deep sm:text-3xl ${className}`}
+      className={`font-display text-2xl font-light leading-none lining-nums text-orchid-deep sm:text-3xl ${className}`}
     >
       {children}
     </span>

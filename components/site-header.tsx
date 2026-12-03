@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArcMark, CloseIcon, MenuIcon, WhatsAppIcon } from "./icons";
+import { KusiNunaMark } from "./brand";
+import { CloseIcon, MenuIcon, WhatsAppIcon } from "./icons";
 import { nav, site, whatsappUrl } from "@/lib/site";
 
 function subscribeToScroll(onStoreChange: () => void) {
@@ -95,7 +96,7 @@ export function SiteHeader() {
           className="group flex min-h-11 items-center gap-2.5 text-bark"
           aria-label={`${site.name} — ir al inicio`}
         >
-          <ArcMark className="h-6 w-6 text-leaf-deep transition-transform duration-700 ease-out group-hover:-translate-y-0.5" />
+          <KusiNunaMark className="h-9 w-[2.15rem] text-leaf-deep transition-transform duration-700 ease-out group-hover:-translate-y-0.5" />
           <span className="font-display text-lg font-normal leading-none tracking-tight sm:text-xl">
             Maylen Aguedo
           </span>

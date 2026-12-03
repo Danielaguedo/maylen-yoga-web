@@ -52,8 +52,8 @@ export default function AboutPage() {
                 className="mt-8 max-w-[46ch] text-lead font-light text-bark-soft"
               >
                 Instructora de yoga y pilates en {site.city}. Llevo casi una década
-                practicando y varios años enseñando en un estudio que es, literalmente,
-                mi casa.
+                practicando y varios años enseñando en grupos pequeños — hoy en el
+                Centro de Yoga Kusi Nuna y, para quien está lejos, en vivo por Meet.
               </Reveal>
               <Rule delay={280} className="mt-11 max-w-32" />
             </div>
@@ -84,8 +84,9 @@ export default function AboutPage() {
           </Reveal>
 
           <Reveal as="p" delay={230} className="mt-7 leading-[1.85] text-bark-soft">
-            Hoy doy clase en {site.city}, en un estudio pequeño que armé en casa.
-            Cabemos seis y eso me gusta: puedo verte, puedo corregirte por tu nombre y
+            Hoy doy mis clases presenciales en el Centro de Yoga Kusi Nuna, en Cerro
+            Colorado, y en vivo por Meet para quien está lejos de {site.city}. Los
+            grupos son de seis y eso me gusta: puedo verte, puedo corregirte por tu nombre y
             puedo cambiar la secuencia entera si el grupo llegó cansado. También doy
             sesiones privadas, sobre todo a personas que vienen de una lesión o que
             prefieren empezar sin público.

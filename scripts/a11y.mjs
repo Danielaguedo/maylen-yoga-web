@@ -123,8 +123,16 @@ function audit() {
     }
   });
 
+  /* `alt=""` es correcto en una imagen decorativa (las miniaturas del pie: el
+     enlace que las envuelve ya lleva `aria-label`). Falla si falta el atributo,
+     o si está vacío sin que nada alrededor dé nombre o la oculte. */
   document.querySelectorAll("img").forEach((img) => {
-    if (!img.alt) issues.push(`img without alt: ${img.getAttribute("src")}`);
+    const src = img.getAttribute("src");
+    if (!img.hasAttribute("alt")) {
+      issues.push(`img without alt: ${src}`);
+    } else if (!img.alt && !img.closest('[aria-hidden="true"], a[aria-label], button[aria-label]')) {
+      issues.push(`img with empty alt and no labelled container: ${src}`);
+    }
   });
 
   document.querySelectorAll('a[target="_blank"]').forEach((a) => {

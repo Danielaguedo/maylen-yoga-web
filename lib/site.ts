@@ -20,24 +20,37 @@ export const site = {
   url: "https://maylenaguedo.com", // PLACEHOLDER
 
   description:
-    "Clases de yoga acrobático, pilates, vinyasa e iniciación en Arequipa. Grupos reducidos en estudio propio y sesiones privadas uno a uno.",
+    "Clases de yoga acrobático, pilates, vinyasa e iniciación en Arequipa o desde donde estés: grupos reducidos en el Centro de Yoga Kusi Nuna, sesiones privadas y clases online en vivo por Meet.",
 } as const;
 
 export const contact = {
   /** Formato internacional, sólo dígitos — se usa para el enlace wa.me */
-  whatsappNumber: "51999999999", // PLACEHOLDER — número real de Maylen
+  whatsappNumber: "51992003726",
   /** Cómo se muestra en pantalla */
-  phoneDisplay: "+51 999 999 999", // PLACEHOLDER
+  phoneDisplay: "+51 992 003 726",
   /** Formato tel: para marcar desde el móvil */
-  phoneHref: "+51999999999", // PLACEHOLDER
+  phoneHref: "+51992003726",
 
-  email: "hola@maylenaguedo.com", // PLACEHOLDER
+  /**
+   * Vacío mientras no exista el correo: con "" no se pinta ningún enlace
+   * `mailto:` (ni en Contacto ni en el pie). Basta con escribirlo aquí.
+   */
+  email: "" as string,
 
   instagramHandle: "@maylen.yoga", // PLACEHOLDER
   instagramUrl: "https://instagram.com/maylen.yoga", // PLACEHOLDER
 
-  /** El estudio es su casa: se comparte la zona, la dirección exacta va por WhatsApp. */
-  neighbourhood: "Yanahuara, Arequipa", // PLACEHOLDER
+  /**
+   * Dónde da Maylen sus clases presenciales. Kusi Nuna es el lugar; el sitio y
+   * el contacto (WhatsApp) siguen siendo de Maylen. La ubicación exacta va por
+   * WhatsApp al confirmar la clase.
+   */
+  studio: {
+    name: "Centro de Yoga Kusi Nuna",
+    zone: "Alto Libertad, Cerro Colorado",
+    city: "Arequipa",
+  },
+  location: "Centro de Yoga Kusi Nuna — Alto Libertad, Cerro Colorado, Arequipa",
 } as const;
 
 /** Mensaje que se autocompleta al abrir WhatsApp. */

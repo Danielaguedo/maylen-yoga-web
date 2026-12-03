@@ -3,7 +3,7 @@ import { Cormorant_Garamond, Work_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { site } from "@/lib/site";
+import { contact, site } from "@/lib/site";
 
 /* Display: alto contraste, elegante, con cursiva para los acentos. */
 const cormorant = Cormorant_Garamond({
@@ -28,10 +28,13 @@ const ogImage = {
   alt: "Grupo de alumnos de Maylen Aguedo formando una figura de acroyoga en un parque de Arequipa",
 };
 
+/** Título por defecto y de las vistas previas: Arequipa o desde donde estés. */
+const defaultTitle = `${site.name} — Yoga y pilates en ${site.city} y online`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Yoga y pilates en ${site.city}`,
+    default: defaultTitle,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -41,6 +44,9 @@ export const metadata: Metadata = {
     "acroyoga Arequipa",
     "pilates Arequipa",
     "vinyasa Arequipa",
+    "yoga Cerro Colorado",
+    "yoga online en vivo",
+    "clases de yoga por Google Meet",
     "yoga para principiantes",
     "clases privadas de yoga",
     "Maylen Aguedo",
@@ -53,13 +59,13 @@ export const metadata: Metadata = {
     locale: "es_PE",
     url: site.url,
     siteName: site.name,
-    title: `${site.name} — Yoga y pilates en ${site.city}`,
+    title: defaultTitle,
     description: site.description,
     images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — Yoga y pilates en ${site.city}`,
+    title: defaultTitle,
     description: site.description,
     images: [ogImage.url],
   },
@@ -90,7 +96,7 @@ export default function RootLayout({
       <head>
         {/* Si el JS falla o está desactivado, el contenido se muestra igual. */}
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;clip-path:none!important;transform:none!important}[data-rule]{transform:scaleX(1)!important}[data-draw]{stroke-dashoffset:0!important}[data-arch-inner]{transform:scale(1)!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;clip-path:none!important;transform:none!important}[data-rule]{transform:scaleX(1)!important}[data-draw]{stroke-dashoffset:0!important}[data-arch-inner]{transform:scale(1)!important}.breathe{animation:none!important}`}</style>
         </noscript>
       </head>
       <body className="flex min-h-full flex-col bg-sand">
@@ -121,10 +127,12 @@ export default function RootLayout({
               url: site.url,
               address: {
                 "@type": "PostalAddress",
-                addressLocality: site.city,
+                addressLocality: contact.studio.zone,
+                addressRegion: contact.studio.city,
                 addressCountry: "PE",
               },
-              areaServed: site.city,
+              telephone: contact.phoneDisplay,
+              areaServed: [site.city, "Online"],
               knowsAbout: ["Acroyoga", "Pilates", "Vinyasa Yoga", "Yoga para principiantes"],
             }),
           }}

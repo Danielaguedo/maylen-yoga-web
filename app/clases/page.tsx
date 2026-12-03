@@ -1,21 +1,33 @@
 import type { Metadata } from "next";
-import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button } from "@/components/ui";
+import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button, TextLink } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
+import { Garland } from "@/components/motifs";
+import { Price } from "@/components/price";
 import { ArcMark } from "@/components/icons";
-import { classes, formats, rates } from "@/lib/content";
-import { site } from "@/lib/site";
+import { classes, formats, mensajeOnline, modalidades, pago, rates } from "@/lib/content";
+import { precio, promoNavidadActiva, promoNavidadEtiqueta } from "@/lib/promo";
+import { contact, site, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Clases",
   description:
-    "Yoga acrobático, pilates, vinyasa e iniciación en Arequipa. Clases grupales de máximo 6 personas en estudio propio y sesiones privadas uno a uno.",
+    "Yoga acrobático, pilates, vinyasa e iniciación en el Centro de Yoga Kusi Nuna (Cerro Colorado, Arequipa) o en vivo por Google Meet. Grupos de máximo 6 personas y sesiones privadas uno a uno.",
   alternates: { canonical: "/clases" },
 };
+
+/**
+ * La promo de temporada se evalúa en el servidor: la página se regenera como
+ * mucho cada minuto, así que pasada `promoNavidad.hasta` vuelve sola a los
+ * precios normales sin otro despliegue.
+ */
+export const revalidate = 60;
 
 const tones = ["leaf", "orchid", "dusk", "sand"] as const;
 
 export default function ClassesPage() {
+  const promo = promoNavidadActiva();
+
   return (
     <>
       {/* ══ CABECERA ══════════════════════════════════════════════════════ */}
@@ -35,8 +47,8 @@ export default function ClassesPage() {
               delay={200}
               className="text-lead font-light text-bark-soft lg:col-span-5"
             >
-              Todas se dan en {site.city}: en grupos reducidos en el estudio de casa o
-              en sesiones privadas. Elige por lo que te llame, no por lo que creas que
+              Todas se dan en el {contact.studio.name}, en {site.city}, o en vivo por
+              Meet desde donde estés. Elige por lo que te llame, no por lo que creas que
               puedes hacer.
             </Reveal>
           </div>
@@ -131,6 +143,51 @@ export default function ClassesPage() {
         </Container>
       </Section>
 
+      {/* ══ DOS LUGARES ═══════════════════════════════════════════════════
+          Presencial y online no son dos servicios: es la misma práctica en dos
+          lugares. Índice numerado corto, como los pasos de /contacto. */}
+      <Section tone="veil">
+        <Container size="wide">
+          <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <SectionHeading
+                eyebrow="Dónde"
+                title={
+                  <>
+                    Dos lugares,
+                    <br />
+                    <span className="italic text-orchid-deep">la misma práctica</span>
+                  </>
+                }
+              />
+            </div>
+
+            <ol className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+              {[modalidades.presencial, modalidades.online].map((modalidad, index) => (
+                <li key={modalidad.index}>
+                  <Rule delay={index * 90} />
+                  <Reveal delay={index * 90 + 70} className="pt-8">
+                    <IndexNumber>{modalidad.index}</IndexNumber>
+                    <h3 className="mt-5 text-title font-light">{modalidad.titulo}</h3>
+                    <p className="mt-3 font-sans text-[0.66rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
+                      {modalidad.lugar}
+                    </p>
+                    <p className="mt-5 max-w-[42ch] leading-relaxed text-bark-soft">
+                      {modalidad.descripcion}
+                    </p>
+                    {modalidad === modalidades.online && (
+                      <TextLink href={whatsappUrl(mensajeOnline)} external className="mt-4">
+                        Pedir una clase online
+                      </TextLink>
+                    )}
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Container>
+      </Section>
+
       {/* ══ GRUPAL vs PRIVADA ═════════════════════════════════════════════ */}
       <Section tone="deep">
         <Container size="wide">
@@ -149,7 +206,9 @@ export default function ClassesPage() {
           />
 
           <div className="mt-16 grid gap-6 sm:mt-20 lg:grid-cols-2 lg:gap-8">
-            {formats.map((format, index) => (
+            {formats.map((format, index) => {
+              const { normal, promo: rebajado } = precio(format.rateId, promo);
+              return (
               <Reveal
                 key={format.id}
                 delay={index * 110}
@@ -174,22 +233,35 @@ export default function ClassesPage() {
                   ))}
                 </ul>
 
-                <div className="mt-9 flex items-baseline gap-2.5 border-t border-leaf/35 pt-7">
-                  <span className="font-display text-3xl font-light lining-nums text-bark">
-                    {format.price}
-                  </span>
+                <div className="mt-9 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-leaf/35 pt-7">
+                  <Price
+                    normal={normal}
+                    promo={rebajado}
+                    drawDelay={index * 110 + 600}
+                    className="text-3xl text-bark"
+                  />
                   <span className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-bark-soft">
                     {format.priceNote}
                   </span>
                 </div>
               </Reveal>
-            ))}
+              );
+            })}
           </div>
         </Container>
       </Section>
 
-      {/* ══ TARIFAS ═══════════════════════════════════════════════════════ */}
-      <Section tone="sand">
+      {/* ══ TARIFAS ═══════════════════════════════════════════════════════
+          En temporada, una guirnalda de una línea cuelga sobre la sección.
+          `isolate`: el `-z-10` queda sobre el fondo de la banda, bajo el texto. */}
+      <Section tone="sand" id="tarifas" className="relative isolate overflow-hidden">
+        {promo && (
+          <div className="pointer-events-none absolute inset-x-0 top-8 -z-10 sm:top-12 lg:top-16">
+            <Container size="wide">
+              <Garland delay={150} className="h-8 sm:h-10 lg:h-12" />
+            </Container>
+          </div>
+        )}
         <Container size="wide">
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
@@ -207,32 +279,42 @@ export default function ClassesPage() {
             </div>
 
             <div className="lg:col-span-7 lg:col-start-6">
+              {promo && (
+                <Eyebrow tone="orchid" className="mb-8">
+                  {promoNavidadEtiqueta}
+                </Eyebrow>
+              )}
+
               <dl>
-                {rates.map((rate, index) => (
-                  <div key={rate.label}>
-                    <Rule delay={index * 70} />
-                    <Reveal
-                      delay={index * 70 + 60}
-                      className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-6"
-                    >
-                      <div>
-                        <dt className="font-display text-xl font-light text-bark sm:text-2xl">
-                          {rate.label}
-                        </dt>
-                        <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-leaf-deep">
-                          {rate.detail}
-                        </p>
-                      </div>
-                      <dd className="font-display text-2xl font-light lining-nums text-orchid-deep">
-                        {rate.price}
-                      </dd>
-                    </Reveal>
-                  </div>
-                ))}
+                {rates.map((rate, index) => {
+                  const { normal, promo: rebajado } = precio(rate.id, promo);
+                  return (
+                    <div key={rate.id}>
+                      <Rule delay={index * 70} />
+                      <Reveal
+                        delay={index * 70 + 60}
+                        className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-6"
+                      >
+                        <div>
+                          <dt className="font-display text-xl font-light text-bark sm:text-2xl">
+                            {rate.label}
+                          </dt>
+                          <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-leaf-deep">
+                            {modalidades[rate.modalidad].etiqueta} · {rate.detail}
+                          </p>
+                        </div>
+                        <dd className="text-2xl text-orchid-deep">
+                          <Price normal={normal} promo={rebajado} drawDelay={index * 70 + 700} />
+                        </dd>
+                      </Reveal>
+                    </div>
+                  );
+                })}
                 <Rule delay={rates.length * 70} />
               </dl>
 
-              <Reveal delay={rates.length * 70 + 100} className="mt-8">
+              <Reveal delay={rates.length * 70 + 100} className="mt-8 space-y-3">
+                <p className="max-w-[54ch] text-sm font-medium leading-relaxed text-bark">{pago}</p>
                 <p className="max-w-[54ch] text-sm leading-relaxed text-bark-soft">
                   Las clases a domicilio pueden tener un costo adicional según la zona
                   de {site.city}. Si el precio es un obstáculo, escríbeme igual: casi
@@ -240,8 +322,16 @@ export default function ClassesPage() {
                 </p>
               </Reveal>
 
-              <Reveal delay={rates.length * 70 + 180} className="mt-10">
-                <Button href="/contacto">Reservar un lugar</Button>
+              <Reveal
+                delay={rates.length * 70 + 180}
+                className="mt-10 flex flex-col items-start gap-x-8 gap-y-3 sm:flex-row sm:items-center"
+              >
+                <Button href={whatsappUrl()} external>
+                  Reservar por WhatsApp
+                </Button>
+                <TextLink href={whatsappUrl(mensajeOnline)} external>
+                  Pedir una clase online
+                </TextLink>
               </Reveal>
             </div>
           </div>

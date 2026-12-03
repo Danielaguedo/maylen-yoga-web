@@ -4,10 +4,19 @@ import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
 import { Mandala, OrchidLine } from "@/components/motifs";
 import { ArcMark, ArrowIcon, ClockIcon, MapPinIcon } from "@/components/icons";
-import { classes, schedule, tallerActual, testimonials } from "@/lib/content";
+import { classes, mostrarTestimonios, promoNavidad, schedule, tallerActual, testimonials } from "@/lib/content";
+import { promoNavidadActiva, promoNavidadHasta } from "@/lib/promo";
 import { contact, site } from "@/lib/site";
 
+/**
+ * El aviso de Navidad depende de la fecha: se evalúa en el servidor y la página
+ * se regenera como mucho cada minuto, así que desaparece solo al vencer.
+ */
+export const revalidate = 60;
+
 export default function HomePage() {
+  const promo = promoNavidadActiva();
+
   return (
     <>
       {/* ══ HERO ══════════════════════════════════════════════════════════
@@ -47,9 +56,9 @@ export default function HomePage() {
                 delay={340}
                 className="mt-9 max-w-[44ch] text-lead font-light text-bark-soft md:max-w-[58ch] lg:max-w-[44ch]"
               >
-                Soy Maylen. Enseño yoga acrobático, pilates, vinyasa e iniciación en un
-                estudio pequeño en {site.city} — grupos de pocas personas y sesiones
-                privadas, al ritmo del cuerpo con el que llegues hoy.
+                Soy Maylen. Enseño yoga acrobático, pilates, vinyasa e iniciación en{" "}
+                {site.city} o desde donde estés — grupos de pocas personas, sesiones
+                privadas y clases en vivo, al ritmo del cuerpo con el que llegues hoy.
               </Reveal>
 
               <Reveal delay={440} className="mt-11 flex flex-col gap-3.5 sm:flex-row sm:items-center">
@@ -62,7 +71,7 @@ export default function HomePage() {
               {/* Micro-datos: sitúan el negocio sin ocupar espacio */}
               <Reveal delay={540} className="mt-12 flex flex-wrap gap-x-8 gap-y-3">
                 {[
-                  { icon: MapPinIcon, text: "Estudio propio y a domicilio" },
+                  { icon: MapPinIcon, text: "Kusi Nuna y online por Meet" },
                   { icon: ClockIcon, text: "Horarios flexibles" },
                 ].map(({ icon: Icon, text }) => (
                   <span
@@ -75,10 +84,28 @@ export default function HomePage() {
                 ))}
               </Reveal>
 
-              {/* Aviso del taller: una línea con filete azul (la firma del taller),
-                  no una banda. Se enciende con `tallerActual.mostrarPromoEnInicio`. */}
-              {tallerActual.activo && tallerActual.mostrarPromoEnInicio && (
+              {/* Avisos: cada uno una línea, nunca una banda. El del taller lleva
+                  el filete azul (su firma); el de temporada va en verde de hoja,
+                  para no duplicar el azul. Se apilan si conviven. */}
+              {promo && (
                 <Reveal delay={640} className="mt-10">
+                  <Link
+                    href="/clases#tarifas"
+                    className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-leaf/40 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-leaf hover:bg-leaf-veil"
+                  >
+                    <span className="shrink-0 rounded-full bg-leaf-deep px-3 py-1.5 font-sans text-[0.6rem] font-medium uppercase tracking-[0.2em] text-white">
+                      {promoNavidad.etiqueta}
+                    </span>
+                    <span className="text-sm leading-snug text-bark">
+                      {promoNavidad.textoPromo} hasta el {promoNavidadHasta}
+                    </span>
+                    <ArrowIcon className="h-4 w-4 shrink-0 text-leaf-deep transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                  </Link>
+                </Reveal>
+              )}
+
+              {tallerActual.activo && tallerActual.mostrarPromoEnInicio && (
+                <Reveal delay={promo ? 720 : 640} className={promo ? "mt-3" : "mt-10"}>
                   <Link
                     href="/taller"
                     className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-azure/35 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-azure hover:bg-azure-veil"
@@ -102,6 +129,7 @@ export default function HomePage() {
                 src="/fotos/hero.webp"
                 alt="Maylen meditando sentada en el césped bajo un árbol, con los ojos cerrados y el rostro hacia la luz"
                 position="object-[50%_68%]"
+                depth
                 ratio="aspect-[4/5] md:aspect-[16/10] lg:aspect-[3/4]"
                 tone="leaf"
                 delay={260}
@@ -215,50 +243,53 @@ export default function HomePage() {
         </Container>
       </Section>
 
-      {/* ══ TESTIMONIOS ═══════════════════════════════════════════════════ */}
-      <Section tone="sand">
-        <Container size="wide">
-          <SectionHeading
-            eyebrow="Quienes practican aquí"
-            title={
-              <>
-                Lo que cuentan
-                <br />
-                <span className="italic text-orchid-deep">de la clase</span>
-              </>
-            }
-            align="center"
-            className="mx-auto"
-          />
+      {/* ══ TESTIMONIOS ═══════════════════════════════════════════════════
+          Se enciende con `mostrarTestimonios` (lib/content.ts). */}
+      {mostrarTestimonios && (
+        <Section tone="sand">
+          <Container size="wide">
+            <SectionHeading
+              eyebrow="Quienes practican aquí"
+              title={
+                <>
+                  Lo que cuentan
+                  <br />
+                  <span className="italic text-orchid-deep">de la clase</span>
+                </>
+              }
+              align="center"
+              className="mx-auto"
+            />
 
-          <ul className="mt-16 grid gap-10 sm:mt-20 lg:grid-cols-3 lg:gap-12">
-            {testimonials.map((item, index) => (
-              <li key={item.name}>
-                <Reveal delay={index * 90} as="figure" className="flex h-full flex-col">
-                  <svg
-                    aria-hidden
-                    viewBox="0 0 24 24"
-                    className="h-7 w-7 text-leaf"
-                    fill="currentColor"
-                  >
-                    <path d="M9.5 6C6.5 7.5 5 10 5 13v5h6v-6H8c0-2 .8-3.4 2.4-4.3L9.5 6Zm9 0C15.5 7.5 14 10 14 13v5h6v-6h-3c0-2 .8-3.4 2.4-4.3L18.5 6Z" />
-                  </svg>
-                  <blockquote className="mt-6 flex-1 font-display text-xl font-light italic leading-[1.55] text-bark sm:text-[1.35rem]">
-                    {item.quote}
-                  </blockquote>
-                  <figcaption className="mt-7">
-                    <Rule delay={index * 90 + 120} className="max-w-16" />
-                    <p className="mt-5 font-sans text-sm font-medium text-bark">{item.name}</p>
-                    <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
-                      {item.detail}
-                    </p>
-                  </figcaption>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
+            <ul className="mt-16 grid gap-10 sm:mt-20 lg:grid-cols-3 lg:gap-12">
+              {testimonials.map((item, index) => (
+                <li key={item.name}>
+                  <Reveal delay={index * 90} as="figure" className="flex h-full flex-col">
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 24 24"
+                      className="h-7 w-7 text-leaf"
+                      fill="currentColor"
+                    >
+                      <path d="M9.5 6C6.5 7.5 5 10 5 13v5h6v-6H8c0-2 .8-3.4 2.4-4.3L9.5 6Zm9 0C15.5 7.5 14 10 14 13v5h6v-6h-3c0-2 .8-3.4 2.4-4.3L18.5 6Z" />
+                    </svg>
+                    <blockquote className="mt-6 flex-1 font-display text-xl font-light italic leading-[1.55] text-bark sm:text-[1.35rem]">
+                      {item.quote}
+                    </blockquote>
+                    <figcaption className="mt-7">
+                      <Rule delay={index * 90 + 120} className="max-w-16" />
+                      <p className="mt-5 font-sans text-sm font-medium text-bark">{item.name}</p>
+                      <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
+                        {item.detail}
+                      </p>
+                    </figcaption>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </Section>
+      )}
 
       {/* ══ HORARIOS ══════════════════════════════════════════════════════
           Orientativo a propósito: el horario real se cierra por WhatsApp.
@@ -340,7 +371,7 @@ export default function HomePage() {
             </Button>
           </Reveal>
           <Reveal as="p" delay={400} className="mt-10 font-sans text-xs tracking-wide text-sand-muted">
-            {contact.neighbourhood}
+            {contact.location} · y online por Meet
           </Reveal>
         </Container>
       </Section>

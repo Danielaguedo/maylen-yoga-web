@@ -155,3 +155,76 @@ export function Mandala({
     </Reveal>
   );
 }
+
+/* ── Guirnalda de temporada ────────────────────────────────────────────────
+   Una sola línea que cuelga en seis comas sobre la sección de precios, con un
+   punto en el fondo de cada caída. Los puntos "respiran" sólo con `opacity`
+   (`.breathe` en globals.css, ≥3s y escalonados); la línea se dibuja como un
+   filete. Anclas y alturas un poco desiguales a propósito: colgada a mano, no
+   trazada con regla. Sin nieve, sin rojo: verde de hoja, muy tenue. */
+
+const GARLAND_W = 1200;
+const GARLAND_H = 56;
+/** [x, y] de cada punto de amarre y [cx, cy] del control de cada caída. */
+const GARLAND_ANCHORS = [
+  [0, 9],
+  [204, 11],
+  [398, 7],
+  [606, 10],
+  [796, 8],
+  [1004, 11],
+  [1200, 8],
+] as const;
+const GARLAND_SAGS = [
+  [96, 48],
+  [306, 44],
+  [498, 50],
+  [706, 45],
+  [902, 49],
+  [1096, 44],
+] as const;
+
+const garlandPath =
+  `M${GARLAND_ANCHORS[0][0]} ${GARLAND_ANCHORS[0][1]}` +
+  GARLAND_SAGS.map(([cx, cy], i) => ` Q${cx} ${cy} ${GARLAND_ANCHORS[i + 1][0]} ${GARLAND_ANCHORS[i + 1][1]}`).join("");
+
+/** El punto de cada caída: la curva en t = 0.5, en % del lienzo. */
+const garlandDots = GARLAND_SAGS.map(([cx, cy], i) => {
+  const [x0, y0] = GARLAND_ANCHORS[i];
+  const [x1, y1] = GARLAND_ANCHORS[i + 1];
+  return {
+    left: `${(((x0 + 2 * cx + x1) / 4 / GARLAND_W) * 100).toFixed(2)}%`,
+    top: `${(((y0 + 2 * cy + y1) / 4 / GARLAND_H) * 100).toFixed(2)}%`,
+  };
+});
+
+export function Garland({
+  className = "",
+  delay = 0,
+}: {
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <Reveal variant="fade" delay={delay} className={`pointer-events-none relative ${className}`}>
+      {/* `preserveAspectRatio="none"` estira la línea al ancho de la retícula;
+          los puntos son HTML para no deformarse en óvalos. */}
+      <svg
+        aria-hidden
+        viewBox={`0 0 ${GARLAND_W} ${GARLAND_H}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full overflow-visible text-leaf/[0.16]"
+      >
+        <path data-draw="stretch" pathLength={1} d={garlandPath} style={at(delay)} {...drawStroke} strokeWidth={1.6} />
+      </svg>
+      {garlandDots.map((dot, i) => (
+        <span
+          key={dot.left}
+          aria-hidden
+          className="breathe absolute h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-leaf"
+          style={{ left: dot.left, top: dot.top, "--breathe-delay": `${i * 600}ms` } as CSSProperties}
+        />
+      ))}
+    </Reveal>
+  );
+}

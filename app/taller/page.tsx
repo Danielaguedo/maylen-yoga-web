@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Container, Eyebrow, Section, SectionHeading, Button } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
+import { Depth } from "@/components/depth";
 import { Mandala, OrchidLine } from "@/components/motifs";
 import { ArcMark, ClockIcon, MapPinIcon, WhatsAppIcon, ArrowIcon } from "@/components/icons";
 import { tallerActual as taller } from "@/lib/content";
@@ -18,7 +19,7 @@ const inscripcion = whatsappUrl(taller.mensajeWhatsApp);
 
 /** Los datos duros del taller, en el orden en que se leen de un cartel. */
 const facts = [
-  { icon: ClockIcon, label: "Cuándo", value: taller.frecuencia, note: taller.proximaFecha, href: undefined },
+  { icon: ClockIcon, label: "Cuándo", value: taller.horario, note: taller.proximaFecha, href: undefined },
   { icon: MapPinIcon, label: "Dónde", value: taller.lugar, note: taller.distrito, href: taller.googleMapsUrl },
   { icon: ArcMark, label: "Cupos", value: taller.cupos, note: "Grupo reducido a propósito", href: undefined },
 ] as const;
@@ -33,7 +34,7 @@ export default function WorkshopPage() {
           entra aquí como firma del evento. */}
       <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20 lg:pt-44">
         <Container size="wide">
-          <div className="grid items-start gap-14 lg:grid-cols-12 lg:gap-12">
+          <div className="grid items-start gap-14 lg:grid-cols-12 lg:items-center lg:gap-12">
             <div className="lg:col-span-7 lg:pt-6">
               <Eyebrow tone="azure">{taller.etiqueta}</Eyebrow>
 
@@ -54,9 +55,7 @@ export default function WorkshopPage() {
               <Reveal delay={320} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
                 <span className="flex items-center gap-3 font-sans text-sm font-medium uppercase tracking-[0.16em] text-azure-deep">
                   <ClockIcon className="h-5 w-5 shrink-0" />
-                  <span className="tabular-nums">
-                    {taller.frecuencia} · {taller.horario}
-                  </span>
+                  <span className="tabular-nums">{taller.horario}</span>
                 </span>
                 <span className="font-display text-2xl font-light lining-nums text-orchid-deep">
                   {taller.precio}
@@ -77,8 +76,11 @@ export default function WorkshopPage() {
               </Reveal>
             </div>
 
-            {/* Foto de grupo: 4:3 en todos los tamaños, un marco vertical
-                recortaba a las personas de los extremos. */}
+            {/* Foto de grupo: 4:3 en todos los tamaños (la foto es 1600×1200);
+                un marco vertical recortaba a las personas de los extremos. En
+                escritorio se centra respecto al texto (`lg:items-center`) y una
+                línea de ficha la ancla por debajo; en móvil sobraría, el horario
+                está justo encima. */}
             <div className="lg:col-span-5">
               <PhotoSlot
                 caption="El grupo del taller en una figura de acroyoga, en el parque — horizontal 4:3"
@@ -88,9 +90,15 @@ export default function WorkshopPage() {
                 tone="dusk"
                 delay={260}
                 priority
+                depth
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 className="mx-auto max-w-md md:max-w-none"
               />
+              <div className="mt-10 hidden lg:block">
+                <Eyebrow tone="azure" delay={420}>
+                  {taller.lugarCorto} · {taller.frecuencia}
+                </Eyebrow>
+              </div>
             </div>
           </div>
         </Container>
@@ -137,76 +145,82 @@ export default function WorkshopPage() {
               </ul>
             </div>
 
-            {/* Ficha de inscripción */}
+            {/* Ficha de inscripción: las filas llegan escalonadas (80ms) y la
+                ficha entera se inclina ≤1.5° hacia el cursor. */}
             <div className="lg:col-span-5 lg:col-start-8">
-              <Reveal
-                as="article"
-                className="rounded-[1.75rem] border border-azure/35 bg-sand-veil p-8 sm:p-10"
-              >
-                <h2 className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] text-azure-deep">
-                  Reserva tu lugar
-                </h2>
-
-                <dl className="mt-6">
-                  {facts.map((fact, index) => {
-                    const Icon = fact.icon;
-                    return (
-                      <div key={fact.label}>
-                        <Rule delay={index * 70} tone="azure" />
-                        <div className="flex items-start gap-4 py-5">
-                          <Icon className="mt-0.5 h-5 w-5 shrink-0 text-azure" />
-                          <div className="min-w-0">
-                            <dt className="font-sans text-[0.62rem] font-medium uppercase tracking-[0.2em] text-azure-deep">
-                              {fact.label}
-                            </dt>
-                            <dd className="mt-1 font-display text-xl font-light text-bark">
-                              {fact.value}
-                            </dd>
-                            <dd className="mt-0.5 text-sm text-bark-soft">{fact.note}</dd>
-                            {fact.href && (
-                              <dd className="mt-1">
-                                <a
-                                  href={fact.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex min-h-11 items-center gap-1.5 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-azure-deep underline decoration-azure/40 underline-offset-4 transition-colors duration-300 hover:text-orchid-deep"
-                                >
-                                  Ver en Google Maps
-                                  <ArrowIcon className="h-3.5 w-3.5 shrink-0" />
-                                </a>
-                              </dd>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  <Rule delay={facts.length * 70} tone="azure" />
-                </dl>
-
-                <div className="mt-7 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <span className="font-display text-3xl font-light lining-nums text-orchid-deep">
-                    {taller.precio}
-                  </span>
-                  <span className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-bark-soft">
-                    por persona
-                  </span>
-                </div>
-
-                <a
-                  href={inscripcion}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-orchid px-6 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
+              <Depth max={1.5}>
+                <Reveal
+                  as="article"
+                  className="rounded-[1.75rem] border border-azure/35 bg-sand-veil p-8 sm:p-10"
                 >
-                  <WhatsAppIcon className="h-5 w-5 shrink-0" />
-                  Quiero un lugar
-                </a>
+                  <h2 className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] text-azure-deep">
+                    Reserva tu lugar
+                  </h2>
 
-                <p className="mt-4 text-center font-sans text-[0.72rem] leading-relaxed text-bark-soft">
-                  Se confirma con un mensaje. Cupos limitados.
-                </p>
-              </Reveal>
+                  <dl className="mt-6">
+                    {facts.map((fact, index) => {
+                      const Icon = fact.icon;
+                      return (
+                        <div key={fact.label}>
+                          <Rule delay={index * 80} tone="azure" />
+                          <Reveal delay={index * 80 + 60} className="flex items-start gap-4 py-5">
+                            <Icon className="mt-0.5 h-5 w-5 shrink-0 text-azure" />
+                            <div className="min-w-0">
+                              <dt className="font-sans text-[0.62rem] font-medium uppercase tracking-[0.2em] text-azure-deep">
+                                {fact.label}
+                              </dt>
+                              <dd className="mt-1 font-display text-xl font-light lining-nums text-bark">
+                                {fact.value}
+                              </dd>
+                              <dd className="mt-0.5 text-sm text-bark-soft">{fact.note}</dd>
+                              {fact.href && (
+                                <dd className="mt-1">
+                                  <a
+                                    href={fact.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex min-h-11 items-center gap-1.5 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-azure-deep underline decoration-azure/40 underline-offset-4 transition-colors duration-300 hover:text-orchid-deep"
+                                  >
+                                    Ver en Google Maps
+                                    <ArrowIcon className="h-3.5 w-3.5 shrink-0" />
+                                  </a>
+                                </dd>
+                              )}
+                            </div>
+                          </Reveal>
+                        </div>
+                      );
+                    })}
+                    <Rule delay={facts.length * 80} tone="azure" />
+                  </dl>
+
+                  <Reveal
+                    delay={facts.length * 80 + 60}
+                    className="mt-7 flex flex-wrap items-baseline gap-x-2.5 gap-y-1"
+                  >
+                    <span className="font-display text-3xl font-light lining-nums text-orchid-deep">
+                      {taller.precio}
+                    </span>
+                    <span className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-bark-soft">
+                      por persona · {taller.duracion}
+                    </span>
+                  </Reveal>
+
+                  <a
+                    href={inscripcion}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-orchid px-6 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
+                  >
+                    <WhatsAppIcon className="h-5 w-5 shrink-0" />
+                    Quiero un lugar
+                  </a>
+
+                  <p className="mt-4 text-center font-sans text-[0.72rem] leading-relaxed text-bark-soft">
+                    Se confirma con un mensaje. Cupos limitados.
+                  </p>
+                </Reveal>
+              </Depth>
             </div>
           </div>
         </Container>

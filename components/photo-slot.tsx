@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Depth } from "./depth";
 import { Reveal } from "./reveal";
 
 /**
@@ -37,6 +38,8 @@ type PhotoSlotProps = {
   /** Variación del marcador, para que dos huecos vecinos no se repitan. */
   tone?: Tone;
   delay?: number;
+  /** Relieve táctil al pasar el cursor (components/depth.tsx). Sólo en cabeceras. */
+  depth?: boolean;
 };
 
 type Tone = "leaf" | "orchid" | "sand" | "dusk";
@@ -76,9 +79,10 @@ export function PhotoSlot({
   sizes = "(max-width: 768px) 100vw, 45vw",
   tone = "leaf",
   delay = 0,
+  depth = false,
 }: PhotoSlotProps) {
-  return (
-    <Reveal variant="fade" delay={delay} className={`relative ${ratio} ${className}`}>
+  const frame = (
+    <>
       <div className="arch relative h-full w-full overflow-hidden bg-sand-deep">
         {src ? (
           <Image
@@ -95,11 +99,19 @@ export function PhotoSlot({
         )}
       </div>
 
-      {/* Hairline echo of the arch, offset — a quiet second contour. */}
+      {/* Hairline echo of the arch, offset — a quiet second contour.
+          Con `depth`, vive en un plano más hundido que la foto. */}
       <div
         aria-hidden
+        data-depth-echo
         className="arch pointer-events-none absolute -inset-2 -z-10 border border-leaf/30 sm:-inset-3"
       />
+    </>
+  );
+
+  return (
+    <Reveal variant="fade" delay={delay} className={`relative ${ratio} ${className}`}>
+      {depth ? <Depth className="h-full w-full">{frame}</Depth> : frame}
     </Reveal>
   );
 }

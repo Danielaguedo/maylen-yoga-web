@@ -21,6 +21,13 @@ repite en la marca (`ArcMark`), en las formas fantasma del fondo y en las
 miniaturas de Instagram del pie. Es lo que hace que el sitio no se parezca a
 una plantilla.
 
+**Logo de Kusi Nuna** (`components/brand.tsx`). Los PNG de `/public` son sólo la
+tinta del logo sobre transparente y se pintan como máscara (`bg-current`): el
+color lo da el tema. Cabecera → `KusiNunaMark` (sólo el loto, en `leaf-deep`).
+Pie → `KusiNunaLogo` completo en crema, a ≥144px de alto para que «CENTRO DE
+YOGA» se lea. Los iconos de pestaña (`app/icon.png`, `app/apple-icon.png`) son
+el loto en bark sobre crema.
+
 **Los arcos decorativos de fondo usan `.veil`, nunca un bloque sólido.** Un
 bloque se recorta contra el viewport y deja una arista recta: a 768px cortaba
 el párrafo del hero por la mitad y se leía como un fallo de renderizado. `.veil`
@@ -123,6 +130,9 @@ autoalojadas por `next/font` — cero peticiones a Google en producción.
   - Teléfonos → `font-sans tabular-nums` (nunca la display).
   - Precios y cifras dentro de la display → añadir `lining-nums`
     (Cormorant Garamond sí trae la característica `lnum`; verificado).
+  - Los índices editoriales (`IndexNumber`) también: el «01» se leía «OI».
+  - Los precios se formatean con `soles()` (`lib/promo.ts`, `Intl.NumberFormat`
+    en `PEN`): «S/ 220» con espacio de no separación, nunca a mano.
 
 ---
 
@@ -147,11 +157,28 @@ sobre el DOM vía IntersectionObserver. Sin estado de React, sin re-render.
   padre que se revela, hereda su visibilidad igual que `[data-rule]`. Va también
   en el `<noscript>` y en `prefers-reduced-motion` con su estado final.
 
+- **`data-draw="stretch"` para SVG estirados.** Con `preserveAspectRatio="none"` +
+  `non-scaling-stroke` (la guirnalda, el tachado), Chrome mide el trazo en
+  pantalla y sale más largo que su `pathLength`: con el guion de 1 el final de
+  la guirnalda quedaba sin dibujar a 1440px. La variante usa guion 2.
+- **`.breathe`** — el único bucle del sitio: los puntos de la guirnalda de
+  temporada respiran sólo con `opacity` (0.18 ↔ 0.55, 3.6s, escalonados 600ms).
+  Arranca cuando el padre se revela; con `reduced-motion` o sin JS queda quieto
+  en su estado final. No reutilizarlo fuera de un motivo de temporada.
+
 - Easing: `cubic-bezier(.16, 1, .3, 1)` — sale rápido, aterriza lento.
 - Escalonado en incrementos de **60–90ms**. Más y se lee como una lista
   cargando; menos y no se percibe.
 - Los elementos **sólo se revelan, nunca se vuelven a ocultar**: nada parpadea
   al subir el scroll.
+- **Relieve táctil (`components/depth.tsx`, `.depth` en `globals.css`).** Con
+  cursor fino, el plano se inclina hacia el puntero: **≤2.5°** en las fotos de
+  cabecera (`<PhotoSlot depth>`, sólo hero de Inicio y de `/taller`) y ≤1.5° en
+  la ficha del taller. El filete del arco vive 24px más atrás (`translateZ`) y
+  se separa de la foto al inclinarse. Sólo `transform`, sin sombras. Sin
+  `hover: hover`/`pointer: fine` o con `reduced-motion` no hay listener ni
+  transformación: queda plano. No extenderlo al resto de fotos — en todas a la
+  vez deja de ser un susurro.
 ### Tres trampas ya pagadas — no reintroducirlas
 
 1. **`inset()` no admite valores negativos.** Un `inset(0 0 -12% 0)` invalida la
@@ -261,6 +288,57 @@ de inscripción) y donde la orquídea de una línea aparece más presente.
 
 ---
 
+## 6d. Dónde se practica — presencial y online
+
+**El sitio es de Maylen; Kusi Nuna es el lugar.** Sus clases presenciales son en
+el **Centro de Yoga Kusi Nuna — Alto Libertad, Cerro Colorado, Arequipa**
+(`contact.studio` / `contact.location` en `lib/site.ts`). Su WhatsApp sigue
+siendo el contacto principal en todo; el logo de Kusi Nuna acompaña, no firma.
+
+> Antes figuraba «Yanahuara, Arequipa» como **dato de ejemplo** del estudio
+> (`contact.neighbourhood`, marcado PLACEHOLDER). Ya no existe: el campo se
+> reemplazó por `contact.studio` y `contact.location`. El «Yanahuara» que queda
+> en `tallerActual.distrito` es real — es el distrito del Parque El Maestro.
+
+**Online y presencial son la misma práctica en dos lugares, no dos servicios.**
+- `/clases` tiene una sección corta numerada, «Dos lugares, la misma práctica»:
+  `01 En el estudio` (Kusi Nuna, grupal) y `02 Desde tu casa` (en vivo por Google
+  Meet, horario a elección). Los textos viven en `modalidades` (`lib/content.ts`).
+- La modalidad se lee en la **etiqueta pequeña de cada tarifa**
+  («PRESENCIAL · VÁLIDO DOS MESES», «ONLINE POR MEET · HORARIO A TU ELECCIÓN»),
+  no en una tabla aparte. Cada `rate` declara su `modalidad`.
+- Pago: «Se paga por Yape; te paso los datos por WhatsApp» (`pago`). El CTA
+  sigue siendo WhatsApp; para online hay mensaje prellenado (`mensajeOnline`).
+
+## 6e. Temporadas
+
+Una promo de temporada es un **susurro sobre los precios, no una campaña**: sin
+banda, sin emojis, sin nieve, sin colores nuevos (nada de rojo).
+
+- **Datos:** `promoNavidad` en `lib/content.ts` — `activo`, `hasta` (ISO con
+  zona `-05:00`), `etiqueta`, `precios` (por `id` de tarifa; las demás no
+  cambian) y `textoPromo`.
+- **Vencimiento en servidor:** `promoNavidadActiva()` (`lib/promo.ts`) compara
+  con el instante de `hasta`. `/` y `/clases` exportan `revalidate = 60`, así
+  que Next la vuelve a evaluar después del build y, pasada la fecha (hora de
+  Lima), todo vuelve solo a precios normales. Como todo ISR, la primera visita
+  tras el vencimiento puede recibir la copia anterior mientras se regenera.
+- **Tachado** (`components/price.tsx`): `<del>` precio viejo + `<ins>` nuevo,
+  con `sr-only` para que se lea «Antes S/ 220, ahora S/ 180». Un trazo fino,
+  ligeramente irregular, en `orchid-deep`, que se dibuja (`data-draw="stretch"`).
+  Precios en la display con `lining-nums`.
+- **Etiqueta:** una sola `Eyebrow` en orquídea sobre la lista —
+  «Navidad · hasta el 6 de enero» (la fecha sale de `hasta` con `Intl`).
+- **Guirnalda** (`Garland`, `components/motifs.tsx`): una línea en `leaf` al
+  16% que cuelga en seis caídas sobre `#tarifas`, con un punto que respira en
+  cada una. La sección lleva `isolate`.
+- **Aviso en Inicio:** la misma pastilla de una línea que el del taller, pero
+  en verde de hoja (chip `leaf-deep`), para no duplicar el azul. Si conviven,
+  el de temporada va primero y el del taller debajo (`mt-3`). Enlaza a
+  `/clases#tarifas`.
+- **Otra temporada:** copiar el objeto, cambiar `etiqueta`, `hasta` y `precios`.
+  Para apagarla antes de tiempo, `activo: false`.
+
 ## 7. Antipatrones
 
 - Sombras difusas y tarjetas flotantes → aquí ordena el filete.
@@ -271,6 +349,7 @@ de inscripción) y donde la orquídea de una línea aparece más presente.
 - Motivos florales gruesos o stock: la orquídea y la mandala son línea fina, de
   fondo, en el idioma del arco. Nunca ilustración protagonista.
 - Emojis como iconos → SVG en línea (`components/icons.tsx`).
+- Promos de temporada como banda, con nieve, emojis o un color nuevo (§6e).
 - Quitar el anillo de foco.
 - Animar `width`/`height` → sólo `transform`, `opacity`, `clip-path` y
   `stroke-dashoffset` (nunca el grosor del trazo).

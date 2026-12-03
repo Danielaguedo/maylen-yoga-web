@@ -102,16 +102,17 @@ export const formats = [
   {
     id: "grupal",
     name: "Clase grupal",
-    subtitle: "En el estudio de casa",
+    subtitle: "En Kusi Nuna",
     description:
-      "Grupos reducidos en el estudio de Maylen. El espacio es doméstico y cálido a propósito: se practica entre pocas personas, con luz natural y sin espejos.",
+      "Grupos reducidos en el Centro de Yoga Kusi Nuna, en Cerro Colorado. Se practica entre pocas personas, con luz natural y sin espejos.",
     points: [
       "Máximo 6 personas por clase",
-      "En el estudio de Maylen, Arequipa",
+      "Centro de Yoga Kusi Nuna, Cerro Colorado",
       "Esterillas y material incluidos",
       "Se coordina el horario por WhatsApp",
     ],
-    price: "S/ 35", // ⚠ PLACEHOLDER — confirmar precio real
+    /** El precio sale de `rates` (y de la promo de temporada, si está activa). */
+    rateId: "suelta",
     priceNote: "por clase suelta",
   },
   {
@@ -122,22 +123,80 @@ export const formats = [
       "Toda la clase construida alrededor de tu cuerpo, tu historia y tu objetivo. Útil si vienes de una lesión, si te cuesta el ritmo de grupo o si quieres avanzar en algo concreto.",
     points: [
       "Plan diseñado para ti",
-      "En el estudio o a domicilio",
+      "En el estudio, a domicilio o por Meet",
       "Horario totalmente flexible",
       "Ideal tras una lesión o en embarazo",
     ],
-    price: "S/ 90", // ⚠ PLACEHOLDER — confirmar precio real
+    rateId: "privada",
     priceNote: "por sesión",
   },
 ] as const;
 
-/** ⚠ PLACEHOLDER — tarifas inventadas. Confirmar con Maylen antes de publicar. */
+/**
+ * Dos lugares, la misma práctica: la modalidad no es un servicio aparte, es
+ * dónde ocurre la clase. Se ve en la etiqueta pequeña de cada tarifa y en la
+ * sección numerada de /clases.
+ */
+export const modalidades = {
+  presencial: {
+    index: "01",
+    etiqueta: "Presencial",
+    titulo: "En el estudio",
+    lugar: "Centro de Yoga Kusi Nuna · Cerro Colorado",
+    descripcion:
+      "Clases grupales de pocas personas en Alto Libertad, Cerro Colorado. Esterillas y material incluidos; la ubicación exacta te la paso por WhatsApp.",
+  },
+  online: {
+    index: "02",
+    etiqueta: "Online por Meet",
+    titulo: "Desde tu casa",
+    lugar: "En vivo por Google Meet · horario a tu elección",
+    descripcion:
+      "La misma clase, en directo y con correcciones por tu nombre, desde donde estés. Sólo necesitas una esterilla y espacio para estirar los brazos.",
+  },
+} as const;
+
+/** Mensaje que se autocompleta en WhatsApp al pedir una clase online. */
+export const mensajeOnline =
+  "Hola Maylen, quiero tomar una clase online en vivo por Google Meet. ¿Qué horarios tienes disponibles?";
+
+/**
+ * ⚠ PLACEHOLDER — tarifas inventadas. Confirmar con Maylen antes de publicar.
+ * Precios en soles, como número: la vista les pone «S/». Las rebajas de
+ * temporada viven en `promoNavidad.precios`, no aquí.
+ */
 export const rates = [
-  { label: "Clase suelta", detail: "Grupal, sin compromiso", price: "S/ 35" },
-  { label: "Pack de 4 clases", detail: "Válido un mes", price: "S/ 120" },
-  { label: "Pack de 8 clases", detail: "Válido dos meses", price: "S/ 220" },
-  { label: "Sesión privada", detail: "Uno a uno, 60–75 min", price: "S/ 90" },
+  { id: "suelta", label: "Clase suelta", modalidad: "presencial", detail: "Grupal, sin compromiso", price: 35 },
+  { id: "pack-4", label: "Pack de 4 clases", modalidad: "presencial", detail: "Válido un mes", price: 120 },
+  { id: "pack-8", label: "Pack de 8 clases", modalidad: "presencial", detail: "Válido dos meses", price: 220 },
+  { id: "privada", label: "Sesión privada", modalidad: "presencial", detail: "Uno a uno, 60–75 min", price: 90 },
+  { id: "online", label: "Clase online en vivo", modalidad: "online", detail: "Horario a tu elección", price: 50 },
 ] as const;
+
+export type RateId = (typeof rates)[number]["id"];
+
+/** Se paga por Yape; el CTA sigue siendo WhatsApp. */
+export const pago = "Se paga por Yape; te paso los datos por WhatsApp.";
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────
+ *  PROMO DE TEMPORADA — Navidad
+ *
+ *  · Pasada `hasta` (con su zona horaria, hora de Lima) todo vuelve solo a los
+ *    precios normales: la comprobación se hace en el servidor en cada
+ *    regeneración (`revalidate` en / y /clases), no sólo al compilar.
+ *  · `activo: false` la apaga antes de tiempo.
+ *  · Sólo cambian las tarifas listadas en `precios`; el resto sigue igual.
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+export const promoNavidad = {
+  activo: true,
+  hasta: "2027-01-06T23:59:59-05:00",
+  etiqueta: "Navidad",
+  precios: { "pack-8": 180, privada: 60, online: 40 } as Partial<Record<RateId, number>>,
+  /** Aviso de una línea en el hero de Inicio (enlaza a /clases#tarifas). */
+  textoPromo: "Precios de temporada",
+} as const;
 
 /** El horario es flexible a propósito — esto es una orientación, no un calendario. */
 export const schedule = [
@@ -146,6 +205,13 @@ export const schedule = [
   { days: "Sábados", time: "09:00 — 12:00", note: "Mañana ampliada" },
   { days: "Privadas", time: "A convenir", note: "Horario abierto" },
 ] as const;
+
+/**
+ * Enseña u oculta la sección de testimonios en Inicio. Apagada mientras los
+ * testimonios sean de ejemplo: al tener reseñas reales, cambiarlas abajo y
+ * poner `true`.
+ */
+export const mostrarTestimonios = false;
 
 /** ⚠ PLACEHOLDER — testimonios de ejemplo. Reemplazar por reseñas reales. */
 export const testimonials = [
@@ -175,7 +241,7 @@ export const training = [
   { year: "2018", title: "Formación 200h Hatha & Vinyasa", detail: "Yoga Alliance · Lima, Perú" },
   { year: "2020", title: "Certificación en Pilates Mat", detail: "Método clásico · formación presencial" },
   { year: "2022", title: "Formación en Acroyoga", detail: "Bases, vuelos y terapéutica en pareja" },
-  { year: "2023", title: "El estudio de casa", detail: "Abre el espacio propio en Arequipa." },
+  { year: "2023", title: "Kusi Nuna", detail: "Empieza a enseñar en el Centro de Yoga Kusi Nuna, Arequipa." },
 ] as const;
 
 /**
@@ -199,9 +265,12 @@ export const tallerActual = {
   titulo: "Taller de Acroyoga al aire libre",
   frecuencia: "Sábados",
   proximaFecha: "Próxima fecha por confirmar por WhatsApp",
-  horario: "Hora exacta por WhatsApp",
+  horario: "Sábados, de 10:00 a. m. a 12:00 p. m.",
+  duracion: "2 horas",
   precio: "S/ 10 (aporte promocional)",
   lugar: "Parque El Maestro, Umacollo — Arequipa",
+  /** Nombre corto del lugar, para la línea de ficha bajo la foto. */
+  lugarCorto: "Parque El Maestro",
   distrito: "Yanahuara",
   googleMapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Parque%20El%20Maestro%2C%20Umacollo%2C%20Arequipa",
@@ -239,6 +308,6 @@ export const principles = [
   {
     index: "03",
     title: "Un lugar sin espejos",
-    body: "El estudio es una casa, no un gimnasio. No hay espejos ni música alta ni nadie mirando. La atención va hacia adentro porque el espacio está pensado para eso.",
+    body: "Kusi Nuna es un centro de yoga, no un gimnasio. No hay espejos ni música alta ni nadie mirando. La atención va hacia adentro porque el espacio está pensado para eso.",
   },
 ] as const;
