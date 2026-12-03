@@ -65,9 +65,10 @@ export default function WorkshopPage() {
               <Reveal delay={420} className="mt-11">
                 <a
                   href={inscripcion}
+                  data-cta
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-orchid px-8 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
+                  className="group inline-flex min-h-14 items-center justify-center gap-3 press rounded-full bg-orchid px-8 font-sans text-label font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
                 >
                   <WhatsAppIcon className="h-5 w-5 shrink-0" />
                   Inscribirme por WhatsApp
@@ -153,7 +154,7 @@ export default function WorkshopPage() {
                   as="article"
                   className="rounded-[1.75rem] border border-azure/35 bg-sand-veil p-8 sm:p-10"
                 >
-                  <h2 className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] text-azure-deep">
+                  <h2 className="font-sans text-label font-medium uppercase tracking-[0.16em] text-azure-deep">
                     Reserva tu lugar
                   </h2>
 
@@ -166,7 +167,7 @@ export default function WorkshopPage() {
                           <Reveal delay={index * 80 + 60} className="flex items-start gap-4 py-5">
                             <Icon className="mt-0.5 h-5 w-5 shrink-0 text-azure" />
                             <div className="min-w-0">
-                              <dt className="font-sans text-[0.62rem] font-medium uppercase tracking-[0.2em] text-azure-deep">
+                              <dt className="font-sans text-label font-medium uppercase tracking-[0.16em] text-azure-deep">
                                 {fact.label}
                               </dt>
                               <dd className="mt-1 font-display text-xl font-light lining-nums text-bark">
@@ -179,7 +180,7 @@ export default function WorkshopPage() {
                                     href={fact.href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex min-h-11 items-center gap-1.5 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-azure-deep underline decoration-azure/40 underline-offset-4 transition-colors duration-300 hover:text-orchid-deep"
+                                    className="inline-flex min-h-11 items-center gap-1.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-azure-deep underline decoration-azure/40 underline-offset-4 transition-colors duration-300 hover:text-orchid-deep"
                                   >
                                     Ver en Google Maps
                                     <ArrowIcon className="h-3.5 w-3.5 shrink-0" />
@@ -201,22 +202,23 @@ export default function WorkshopPage() {
                     <span className="font-display text-3xl font-light lining-nums text-orchid-deep">
                       {taller.precio}
                     </span>
-                    <span className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-bark-soft">
+                    <span className="font-sans text-label font-medium uppercase tracking-[0.16em] text-bark-soft">
                       por persona · {taller.duracion}
                     </span>
                   </Reveal>
 
                   <a
                     href={inscripcion}
+                    data-cta
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group mt-8 flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-orchid px-6 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
+                    className="group mt-8 flex min-h-14 w-full items-center justify-center gap-3 press rounded-full bg-orchid px-6 font-sans text-label font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
                   >
                     <WhatsAppIcon className="h-5 w-5 shrink-0" />
                     Quiero un lugar
                   </a>
 
-                  <p className="mt-4 text-center font-sans text-[0.72rem] leading-relaxed text-bark-soft">
+                  <p className="mt-4 text-center font-sans text-sm leading-relaxed text-bark-soft">
                     Se confirma con un mensaje. Cupos limitados.
                   </p>
                 </Reveal>
@@ -247,7 +249,7 @@ export default function WorkshopPage() {
             El taller está pensado justo para empezar.
           </Reveal>
           <Reveal delay={300} className="mt-11 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center">
-            <Button href="/contacto" variant="light">
+            <Button href="/contacto" variant="light" cta>
               Hablar con Maylen
             </Button>
             <Button href="/clases" variant="light">

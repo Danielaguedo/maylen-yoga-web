@@ -2,20 +2,16 @@ import Link from "next/link";
 import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button, TextLink } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
-import { Mandala, OrchidLine } from "@/components/motifs";
-import { ArcMark, ArrowIcon, ClockIcon, MapPinIcon } from "@/components/icons";
+import { Mandala, OrchidLine, Pines } from "@/components/motifs";
+import { KusiNunaMark } from "@/components/brand";
+import { ArcMark, ArrowIcon, ClockIcon } from "@/components/icons";
 import { classes, mostrarTestimonios, promoNavidad, schedule, tallerActual, testimonials } from "@/lib/content";
-import { promoNavidadActiva, promoNavidadHasta } from "@/lib/promo";
+import { promoNavidadActiva, promoNavidadHasta, temporadaNavidenaActiva } from "@/lib/promo";
 import { contact, site } from "@/lib/site";
-
-/**
- * El aviso de Navidad depende de la fecha: se evalúa en el servidor y la página
- * se regenera como mucho cada minuto, así que desaparece solo al vencer.
- */
-export const revalidate = 60;
 
 export default function HomePage() {
   const promo = promoNavidadActiva();
+  const temporada = temporadaNavidenaActiva();
 
   return (
     <>
@@ -23,7 +19,15 @@ export default function HomePage() {
           Móvil: el texto ocupa la primera pantalla completa y la foto llega
           después, a sangre. Escritorio: rejilla asimétrica 7/5 con la foto
           descolgada, para que la columna de texto respire por arriba. */}
-      <section className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-44">
+      <section className="relative isolate overflow-hidden pt-28 sm:pt-32 lg:pt-44">
+        {/* Temporada: pinos de una línea en la esquina inferior izquierda —
+            bajo los avisos cortos, nunca detrás del párrafo de entrada. */}
+        {temporada && (
+          <Pines
+            delay={500}
+            className="absolute -left-16 bottom-0 -z-10 h-[20rem] w-[16rem] text-leaf/[0.13] sm:-left-8 lg:left-0 lg:h-[26rem] lg:w-[21rem]"
+          />
+        )}
         {/* Arco fantasma: el motivo de marca, enorme y casi invisible.
             `.veil` difumina los bordes — un bloque sólido dejaba una costura
             recta atravesando el párrafo en pantallas medianas. */}
@@ -69,19 +73,17 @@ export default function HomePage() {
               </Reveal>
 
               {/* Micro-datos: sitúan el negocio sin ocupar espacio */}
-              <Reveal delay={540} className="mt-12 flex flex-wrap gap-x-8 gap-y-3">
-                {[
-                  { icon: MapPinIcon, text: "Kusi Nuna y online por Meet" },
-                  { icon: ClockIcon, text: "Horarios flexibles" },
-                ].map(({ icon: Icon, text }) => (
-                  <span
-                    key={text}
-                    className="flex items-center gap-2.5 font-sans text-[0.72rem] font-medium uppercase tracking-[0.18em] text-leaf-deep"
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {text}
-                  </span>
-                ))}
+              {/* Dónde, en una línea estilo Eyebrow con la marca de Kusi Nuna
+                  delante: el lugar acompaña; la protagonista es Maylen. */}
+              <Reveal delay={540} className="mt-12 flex flex-col gap-3">
+                <span className="flex items-center gap-2.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
+                  <KusiNunaMark className="h-5 w-[1.2rem]" />
+                  Clases en el Centro de Yoga Kusi Nuna · y online
+                </span>
+                <span className="flex items-center gap-2.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
+                  <ClockIcon className="h-4 w-4 shrink-0" />
+                  Horarios flexibles
+                </span>
               </Reveal>
 
               {/* Avisos: cada uno una línea, nunca una banda. El del taller lleva
@@ -93,7 +95,7 @@ export default function HomePage() {
                     href="/clases#tarifas"
                     className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-leaf/40 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-leaf hover:bg-leaf-veil"
                   >
-                    <span className="shrink-0 rounded-full bg-leaf-deep px-3 py-1.5 font-sans text-[0.6rem] font-medium uppercase tracking-[0.2em] text-white">
+                    <span className="shrink-0 rounded-full bg-leaf-deep px-3 py-1.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-white">
                       {promoNavidad.etiqueta}
                     </span>
                     <span className="text-sm leading-snug text-bark">
@@ -110,7 +112,7 @@ export default function HomePage() {
                     href="/taller"
                     className="group inline-flex min-h-11 max-w-full items-center gap-3.5 rounded-full border border-azure/35 py-2 pl-2.5 pr-5 transition-colors duration-500 ease-out hover:border-azure hover:bg-azure-veil"
                   >
-                    <span className="shrink-0 rounded-full bg-azure-deep px-3 py-1.5 font-sans text-[0.6rem] font-medium uppercase tracking-[0.2em] text-white">
+                    <span className="shrink-0 rounded-full bg-azure-deep px-3 py-1.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-white">
                       Taller
                     </span>
                     <span className="text-sm leading-snug text-bark">{tallerActual.textoPromo}</span>
@@ -163,7 +165,7 @@ export default function HomePage() {
             No hace falta tocarse los pies ni saber respirar de una forma especial.
             Hace falta{" "}
             <span className="italic text-orchid-deep">llegar</span>. Del resto nos
-            encargamos juntas, sin prisa y sin espejos.
+            encargamos juntas, sin prisa.
           </Reveal>
           <Reveal delay={240} className="mt-10 flex justify-center">
             <TextLink href="/sobre-maylen">Conoce a Maylen</TextLink>
@@ -174,7 +176,7 @@ export default function HomePage() {
       {/* ══ ÍNDICE DE CLASES ══════════════════════════════════════════════
           Un índice tipográfico, no una cuadrícula de tarjetas: cada clase es
           una fila con su número, separada por una línea que se dibuja sola. */}
-      <Section tone="deep" id="clases">
+      <Section tone={temporada ? "veil" : "deep"} id="clases">
         <Container size="wide">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -215,7 +217,7 @@ export default function HomePage() {
                         <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-bark-soft">
                           {klass.tagline}
                         </p>
-                        <p className="mt-4 font-sans text-[0.66rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
+                        <p className="mt-4 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                           {klass.duration} · {klass.level}
                         </p>
                       </div>
@@ -279,7 +281,7 @@ export default function HomePage() {
                     <figcaption className="mt-7">
                       <Rule delay={index * 90 + 120} className="max-w-16" />
                       <p className="mt-5 font-sans text-sm font-medium text-bark">{item.name}</p>
-                      <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
+                      <p className="mt-1 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                         {item.detail}
                       </p>
                     </figcaption>
@@ -311,7 +313,7 @@ export default function HomePage() {
                 lead="Estas son las franjas habituales, no un calendario cerrado. Si ninguna te sirve, escríbeme y buscamos una que sí."
               />
               <Reveal delay={300} className="mt-10">
-                <Button href="/contacto">Coordinar un horario</Button>
+                <Button href="/contacto" cta>Coordinar un horario</Button>
               </Reveal>
             </div>
 
@@ -326,7 +328,7 @@ export default function HomePage() {
                     >
                       <dt className="font-display text-xl font-light text-bark sm:text-2xl">
                         {slot.days}
-                        <span className="ml-3 font-sans text-[0.62rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
+                        <span className="ml-3 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                           {slot.note}
                         </span>
                       </dt>
@@ -365,12 +367,12 @@ export default function HomePage() {
             cuándo te vendría bien. Sin formularios y sin compromiso.
           </Reveal>
           <Reveal delay={300} className="mt-11 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center">
-            <Button href="/contacto">Escríbeme</Button>
+            <Button href="/contacto" cta>Escríbeme</Button>
             <Button href="/sobre-maylen" variant="light">
               Sobre Maylen
             </Button>
           </Reveal>
-          <Reveal as="p" delay={400} className="mt-10 font-sans text-xs tracking-wide text-sand-muted">
+          <Reveal as="p" delay={400} className="mt-10 font-sans text-sm tracking-wide text-sand-muted">
             {contact.location} · y online por Meet
           </Reveal>
         </Container>

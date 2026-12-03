@@ -104,7 +104,7 @@ export const formats = [
     name: "Clase grupal",
     subtitle: "En Kusi Nuna",
     description:
-      "Grupos reducidos en el Centro de Yoga Kusi Nuna, en Cerro Colorado. Se practica entre pocas personas, con luz natural y sin espejos.",
+      "Grupos reducidos en el Centro de Yoga Kusi Nuna, en Cerro Colorado. Se practica entre pocas personas, con luz natural y tiempo para corregir a cada una.",
     points: [
       "Máximo 6 personas por clase",
       "Centro de Yoga Kusi Nuna, Cerro Colorado",
@@ -144,7 +144,7 @@ export const modalidades = {
     titulo: "En el estudio",
     lugar: "Centro de Yoga Kusi Nuna · Cerro Colorado",
     descripcion:
-      "Clases grupales de pocas personas en Alto Libertad, Cerro Colorado. Esterillas y material incluidos; la ubicación exacta te la paso por WhatsApp.",
+      "Clases grupales de pocas personas en la Av. San Martín 207, Alto Libertad, Cerro Colorado. Esterillas y material incluidos.",
   },
   online: {
     index: "02",
@@ -307,7 +307,7 @@ export const principles = [
   },
   {
     index: "03",
-    title: "Un lugar sin espejos",
-    body: "Kusi Nuna es un centro de yoga, no un gimnasio. No hay espejos ni música alta ni nadie mirando. La atención va hacia adentro porque el espacio está pensado para eso.",
+    title: "La atención hacia adentro",
+    body: "Kusi Nuna es un centro de yoga, no un gimnasio: no hay música alta ni nadie compitiendo, y todo el espacio está pensado para mirar hacia adentro.",
   },
 ] as const;

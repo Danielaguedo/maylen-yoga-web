@@ -42,15 +42,19 @@ export const contact = {
 
   /**
    * Dónde da Maylen sus clases presenciales. Kusi Nuna es el lugar; el sitio y
-   * el contacto (WhatsApp) siguen siendo de Maylen. La ubicación exacta va por
-   * WhatsApp al confirmar la clase.
+   * el contacto (WhatsApp) siguen siendo de Maylen.
    */
   studio: {
     name: "Centro de Yoga Kusi Nuna",
+    street: "Av. San Martín 207",
     zone: "Alto Libertad, Cerro Colorado",
+    district: "Cerro Colorado",
     city: "Arequipa",
+    geo: { latitude: -16.3822279, longitude: -71.5749257 },
+    /** «Cómo llegar»: búsqueda en Google Maps, sin iframe de mapa. */
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Kusi+Nuna+Av.+San+Martin+207+Cerro+Colorado",
   },
-  location: "Centro de Yoga Kusi Nuna — Alto Libertad, Cerro Colorado, Arequipa",
+  location: "Centro de Yoga Kusi Nuna — Av. San Martín 207, Alto Libertad, Cerro Colorado, Arequipa",
 } as const;
 
 /** Mensaje que se autocompleta al abrir WhatsApp. */

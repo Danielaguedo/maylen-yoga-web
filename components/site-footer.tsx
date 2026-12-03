@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { KusiNunaLogo } from "./brand";
-import { InstagramIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "./icons";
+import { ArrowIcon, InstagramIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "./icons";
+import { Pines } from "./motifs";
 import { Container } from "./ui";
+import { temporadaNavidenaActiva } from "@/lib/promo";
 import { contact, nav, site, whatsappUrl } from "@/lib/site";
 
 const instagramThumbs = [
@@ -16,9 +18,20 @@ const instagramThumbs = [
 
 export function SiteFooter() {
   const year = new Date().getFullYear();
+  const temporada = temporadaNavidenaActiva();
 
   return (
-    <footer className="bg-bark text-sand">
+    <footer className="relative isolate overflow-hidden bg-bark text-sand">
+      {/* Temporada: pinos de una línea en leaf-light al 40%. En móvil, arriba
+          a la derecha, junto al logo (abajo cruzaban el copyright); desde `lg`,
+          en la esquina inferior derecha, que allí queda libre. `isolate` para
+          que el `-z-10` quede sobre el fondo bark. */}
+      {temporada && (
+        <Pines
+          delay={200}
+          className="absolute -right-8 top-10 -z-10 h-[13rem] w-[11rem] text-leaf-light/40 sm:right-4 lg:top-auto lg:right-16 lg:-bottom-6 lg:h-[22rem] lg:w-[18rem]"
+        />
+      )}
       <Container size="wide" className="py-16 sm:py-20">
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Marca */}
@@ -38,7 +51,7 @@ export function SiteFooter() {
 
           {/* Navegación */}
           <nav aria-label="Pie de página" className="lg:col-span-3">
-            <h2 className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] text-leaf-light">
+            <h2 className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-light">
               Navegación
             </h2>
             <ul className="mt-4 space-y-1">
@@ -57,13 +70,14 @@ export function SiteFooter() {
 
           {/* Contacto */}
           <div className="lg:col-span-3">
-            <h2 className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] text-leaf-light">
+            <h2 className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-light">
               Contacto
             </h2>
             <ul className="mt-6 space-y-4 text-sm">
               <li>
                 <a
                   href={whatsappUrl()}
+                  data-cta
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex min-h-11 items-center gap-3 text-sand transition-colors duration-300 hover:text-orchid-light"
@@ -94,16 +108,30 @@ export function SiteFooter() {
                   {contact.instagramHandle}
                 </a>
               </li>
-              <li className="flex min-h-11 items-center gap-3 text-sand-muted">
-                <MapPinIcon className="h-[18px] w-[18px] shrink-0 text-leaf-light" />
-                {contact.location}
+              <li className="flex gap-3 text-sand-muted">
+                <MapPinIcon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-leaf-light" />
+                <div>
+                  <p className="text-sand">{contact.studio.name}</p>
+                  <p className="mt-0.5">
+                    {contact.studio.street}, {contact.studio.zone}, {contact.studio.city}
+                  </p>
+                  <a
+                    href={contact.studio.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-draw mt-1 inline-flex min-h-11 items-center gap-1.5 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-light transition-colors duration-300 hover:text-orchid-light"
+                  >
+                    Cómo llegar
+                    <ArrowIcon className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                </div>
               </li>
             </ul>
           </div>
 
           {/* Instagram — una selección de fotos de clase */}
           <div className="lg:col-span-2">
-            <h2 className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.24em] text-leaf-light">
+            <h2 className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-light">
               En Instagram
             </h2>
             <a
@@ -133,10 +161,10 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-16 flex flex-col gap-4 border-t border-sand/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-sand-muted">
+          <p className="text-sm text-sand-muted">
             © {year} {site.name}. Todos los derechos reservados.
           </p>
-          <p className="text-xs text-sand-muted">
+          <p className="text-sm text-sand-muted">
             Hecho con calma en {site.city}, {site.country}.
           </p>
         </div>

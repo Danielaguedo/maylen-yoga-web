@@ -12,6 +12,12 @@ export function promoNavidadActiva(now: number = Date.now()): boolean {
   return promoNavidad.activo && now <= Date.parse(promoNavidad.hasta);
 }
 
+/**
+ * Temporada navideña (nieve, pinos, `gold`, bandas en leaf-veil): vive y muere
+ * con la promo. Un solo interruptor para las dos cosas.
+ */
+export const temporadaNavidenaActiva = promoNavidadActiva;
+
 /** «6 de enero», en hora de Lima. */
 export const promoNavidadHasta = new Intl.DateTimeFormat("es-PE", {
   day: "numeric",

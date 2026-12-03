@@ -37,6 +37,10 @@
   --color-azure-veil: #e4ebf3; /* tint band                                  */
   --color-azure-light: #9fbfdd; /* azure on bark         6.64:1          AA   */
 
+  /* --- Gold (Temporada navideña ONLY) — stars, points of light, decorative
+         hairlines. NEVER text: it does not reach AA on sand. --------------- */
+  --color-gold: #c9a24a;
+
   /* --- Typography ------------------------------------------------------ */
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-sans: var(--font-work-sans), ui-sans-serif, system-ui, sans-serif;
@@ -48,8 +52,19 @@
   --text-display--line-height: 1.02;
   --text-title: clamp(1.75rem, 1.15rem + 2.6vw, 3rem);
   --text-title--line-height: 1.1;
-  --text-lead: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+  --text-lead: clamp(1.25rem, 1.14rem + 0.5vw, 1.5rem);
   --text-lead--line-height: 1.65;
+
+  /* Reference reader: an older person on a phone. Body 18px; secondary text
+     and small notes never below 16px (`text-sm` is redefined to 16px);
+     labels/eyebrows 13px on mobile → 14px on desktop, with tighter tracking
+     (.16em) so they do not sprawl. */
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.65;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.6;
+  --text-label: clamp(0.8125rem, 0.75rem + 0.25vw, 0.875rem);
+  --text-label--line-height: 1.45;
 
   /* --- Motion ---------------------------------------------------------- */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
@@ -70,7 +85,8 @@
     background-color: var(--color-sand);
     color: var(--color-bark);
     font-family: var(--font-sans);
-    line-height: 1.6;
+    font-size: var(--text-base);
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     /* No `text-rendering: optimizeLegibility` — it forces a slow shaping path
        that stalls paint badly at display sizes, and modern browsers already
@@ -253,25 +269,207 @@
 
 /**
  * Puntos de la guirnalda de temporada (components/motifs.tsx → Garland).
- * Respiran sólo con `opacity`, ≥3s y escalonados con `--breathe-delay`: se
- * notan de reojo, nunca parpadean. Sólo empiezan cuando su padre se revela;
- * sin JS (sin `data-visible`) o con `reduced-motion` quedan quietos en su
- * estado final.
+ * Respiran sólo con `opacity`: tres respiraciones de 3.6s, escalonadas con
+ * `--breathe-delay`, y se quedan quietos encendidos — un bucle sin fin pasaría
+ * de los 5s que las guías permiten sin control de pausa. Sólo empiezan cuando
+ * su padre se revela; sin JS o con `reduced-motion` quedan en el estado final.
  */
 .breathe {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 [data-visible="true"] .breathe {
-  animation: breathe 3.6s ease-in-out var(--breathe-delay, 0ms) infinite alternate both;
+  animation: breathe 3.6s ease-in-out var(--breathe-delay, 0ms) 3 both;
 }
 
 @keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ==========================================================================
+   TEMPORADA NAVIDEÑA — nieve, estrella
+   ========================================================================== */
+
+/* Cada copo cae en ~5–6s (≤7s con su retraso) con deriva y giro: sólo
+   transform + opacity. `--fall`, `--delay`, `--drift` y `--rot` los pone
+   components/snow.tsx. */
+.snow-flake {
+  position: absolute;
+  top: -2rem;
+  opacity: 0;
+  animation: snow-fall var(--fall) linear var(--delay) both;
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate3d(calc(var(--drift) * -0.4), 54vh, 0) rotate(calc(var(--rot) * 0.5));
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--drift), 108vh, 0) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+/* Giro y brillo de la estrella al pedir nieve. */
+.star-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-spin 0.7s var(--ease-settle) both;
+}
+
+@keyframes star-spin {
   from {
-    opacity: 0.18;
+    transform: rotate(-72deg) scale(1.25);
   }
   to {
-    opacity: 0.55;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.star-glow {
+  animation: star-glow 0.9s ease-out both;
+}
+
+@keyframes star-glow {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   TACTO — feedback al pulsar, sin depender de hover
+   `:active` entra a 0ms (scale .98 + un filete que se enciende) y suelta con
+   la duración del elemento. Va fuera de capas a propósito: gana a
+   `transition-colors` de Tailwind para poder transicionar también transform.
+   ========================================================================== */
+
+.press {
+  touch-action: manipulation;
+  transition-property: color, background-color, border-color, transform, outline-color;
+  outline: 1px solid transparent;
+  outline-offset: 3px;
+}
+
+.press:active {
+  transform: scale(0.98);
+  outline-color: var(--color-orchid-light);
+  transition-duration: 0ms;
+}
+
+/* Fila de tarifa: el filete inferior se enciende en orquídea. */
+.press-row {
+  position: relative;
+  touch-action: manipulation;
+  transition: transform 0.3s var(--ease-settle);
+}
+
+.press-row::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px 0;
+  height: 1px;
+  background-color: var(--color-orchid);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s var(--ease-settle);
+}
+
+.press-row:hover::after,
+.press-row:focus-visible::after,
+.press-row:active::after {
+  transform: scaleX(1);
+}
+
+.press-row:active {
+  transform: scale(0.98);
+  transition-duration: 0ms;
+}
+
+.press-row:active::after {
+  transition-duration: 0ms;
+}
+
+/* ==========================================================================
+   BOTÓN FLOTANTE DE WHATSAPP (móvil) — components/whatsapp-float.tsx
+   Llega como un reveal (fade + 14px de asiento); oculto no es enfocable
+   (`visibility`, retrasada hasta que termina el fundido).
+   ========================================================================== */
+
+.wa-float {
+  opacity: 0;
+  transform: translateY(14px);
+  visibility: hidden;
+  transition:
+    opacity 0.5s var(--ease-settle),
+    transform 0.7s var(--ease-settle),
+    background-color 0.3s ease,
+    visibility 0s linear 0.7s;
+}
+
+.wa-float[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.wa-float[data-visible="true"]:active {
+  transform: scale(0.96);
+  transition-duration: 0ms;
+}
+
+/* ==========================================================================
+   MENÚ MÓVIL — los enlaces entran escalonados con el gesto wipe; en temporada
+   una ramita de una línea se dibuja arriba.
+   ========================================================================== */
+
+#menu-movil:not([hidden]) [data-menu-item] {
+  animation: menu-wipe 0.9s var(--ease-settle) calc(var(--i, 0) * 70ms + 60ms) both;
+}
+
+@keyframes menu-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+#menu-movil:not([hidden]) [data-menu-twig] {
+  stroke-dasharray: 1;
+  animation: twig-draw 1.4s var(--ease-settle) 0.2s both;
+}
+
+@keyframes twig-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -364,8 +562,27 @@
     stroke-dashoffset: 0;
   }
 
-  [data-visible="true"] .breathe {
+  [data-visible="true"] .breathe,
+  .snow-flake,
+  .star-spin,
+  .star-glow,
+  #menu-movil:not([hidden]) [data-menu-item],
+  #menu-movil:not([hidden]) [data-menu-twig] {
     animation: none;
+  }
+
+  .snow {
+    display: none;
+  }
+
+  .press:active,
+  .press-row:active,
+  .wa-float[data-visible="true"]:active {
+    transform: none;
+  }
+
+  .wa-float {
+    transform: none;
   }
 
   [data-arch-inner] {

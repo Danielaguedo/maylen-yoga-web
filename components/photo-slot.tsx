@@ -153,10 +153,10 @@ function Placeholder({ caption, tone }: { caption: string; tone: Tone }) {
 
       {/* The instruction to whoever swaps this out */}
       <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-        <p className="font-sans text-[0.6rem] font-medium uppercase tracking-[0.22em] text-bark-soft">
+        <p className="font-sans text-label font-medium uppercase tracking-[0.16em] text-bark-soft">
           Zona de foto
         </p>
-        <p className="mt-1.5 max-w-[34ch] font-sans text-xs leading-relaxed text-bark/75">
+        <p className="mt-1.5 max-w-[34ch] font-sans text-sm leading-relaxed text-bark/75">
           {caption}
         </p>
       </div>

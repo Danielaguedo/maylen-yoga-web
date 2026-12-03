@@ -11,6 +11,7 @@ import {
   PhoneIcon,
   WhatsAppIcon,
 } from "@/components/icons";
+import { KusiNunaLogo } from "@/components/brand";
 import { contact, site, whatsappUrl } from "@/lib/site";
 import { schedule } from "@/lib/content";
 
@@ -93,7 +94,7 @@ const steps = [
   {
     index: "03",
     title: "Practicamos",
-    body: "Te paso la ubicación de Kusi Nuna y qué traer —ropa cómoda y poco más, las esterillas están ahí— o el enlace de Meet si practicas desde casa.",
+    body: "Te espero en Kusi Nuna con ropa cómoda y poco más —las esterillas están ahí— o te paso el enlace de Meet si practicas desde casa.",
   },
 ] as const;
 
@@ -139,7 +140,7 @@ export default function ContactPage() {
                       {...(channel.external
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
-                      className={`group flex min-h-[5.5rem] items-center gap-5 rounded-[1.5rem] p-6 transition-colors duration-300 ease-out sm:gap-7 sm:p-8 ${
+                      className={`press group flex min-h-[5.5rem] items-center gap-5 rounded-[1.5rem] p-6 transition-colors duration-300 ease-out sm:gap-7 sm:p-8 ${
                         channel.featured
                           ? "bg-orchid text-white hover:bg-orchid-deep"
                           : "border border-leaf/35 bg-sand-veil text-bark hover:border-leaf/70 hover:bg-leaf-veil/60"
@@ -157,7 +158,7 @@ export default function ContactPage() {
                             on the old accent). Hierarchy comes from size and
                             tracking instead of opacity. */}
                         <p
-                          className={`font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] ${
+                          className={`font-sans text-label font-medium uppercase tracking-[0.16em] ${
                             channel.featured ? "text-white" : "text-leaf-deep"
                           }`}
                         >
@@ -250,32 +251,48 @@ export default function ContactPage() {
                     <span className="italic text-orchid-deep">no un gimnasio</span>
                   </>
                 }
-                lead={`Doy mis clases presenciales en el ${contact.studio.name}, en ${contact.studio.zone}. Te paso la ubicación exacta por WhatsApp cuando confirmamos la clase; si estás lejos, practicamos en vivo por Google Meet.`}
+                lead={`Doy mis clases presenciales en el ${contact.studio.name}, en ${contact.studio.zone}. Si estás lejos, practicamos en vivo por Google Meet.`}
               />
 
               <dl className="mt-12">
                 <Rule />
-                <Reveal delay={60} className="flex items-start gap-4 py-6">
+                {/* La dirección con el logo completo de Kusi Nuna al lado (≥120px
+                    de alto, para que «CENTRO DE YOGA» se lea): el lugar acompaña,
+                    la página sigue siendo de Maylen. En móvil el logo baja. */}
+                <Reveal delay={60} className="flex flex-wrap items-start gap-x-4 gap-y-6 py-6">
                   <MapPinIcon className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
-                  <div>
-                    <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
+                  <div className="min-w-0 flex-1 basis-56">
+                    <dt className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                       Dónde
                     </dt>
                     <dd className="mt-1.5 text-bark">{contact.studio.name}</dd>
                     <dd className="mt-0.5 text-sm text-bark">
-                      {contact.studio.zone}, {contact.studio.city} · {site.country}
+                      {contact.studio.street}, {contact.studio.zone}, {contact.studio.city} · {site.country}
                     </dd>
                     <dd className="mt-1 text-sm text-bark-soft">
                       También voy a domicilio para sesiones privadas, o nos vemos por Meet.
                     </dd>
+                    <dd className="mt-4">
+                      <a
+                        href={contact.studio.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="press group inline-flex min-h-12 items-center gap-2.5 rounded-full border border-bark/25 px-6 font-sans text-label font-medium uppercase tracking-[0.16em] text-bark transition-colors duration-300 hover:border-bark/60 hover:bg-bark/[0.04]"
+                      >
+                        <MapPinIcon className="h-4 w-4 shrink-0 text-leaf-deep" />
+                        Cómo llegar
+                        <ArrowIcon className="h-4 w-4 shrink-0 transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                      </a>
+                    </dd>
                   </div>
+                  <KusiNunaLogo className="ml-9 h-32 w-[9.15rem] text-leaf-deep sm:ml-0" />
                 </Reveal>
 
                 <Rule delay={100} />
                 <Reveal delay={160} className="flex items-start gap-4 py-6">
                   <ClockIcon className="mt-0.5 h-5 w-5 shrink-0 text-leaf" />
                   <div>
-                    <dt className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
+                    <dt className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                       Cuándo
                     </dt>
                     <dd className="mt-2 space-y-1 text-sm text-bark">
@@ -314,7 +331,7 @@ export default function ContactPage() {
               href={whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-orchid px-8 font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
+              className="group inline-flex min-h-14 items-center justify-center gap-3 press rounded-full bg-orchid px-8 font-sans text-label font-medium uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-orchid-deep"
             >
               <WhatsAppIcon className="h-5 w-5 shrink-0" />
               Escríbeme por WhatsApp

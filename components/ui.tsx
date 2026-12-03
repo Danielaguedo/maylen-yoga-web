@@ -81,7 +81,7 @@ export function Eyebrow({
   return (
     <Reveal delay={delay} className={`flex items-center gap-3 ${colour} ${className}`}>
       <span aria-hidden className={`h-px w-8 ${dash}`} />
-      <span className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.26em]">
+      <span className="font-sans text-label font-medium uppercase tracking-[0.16em]">
         {children}
       </span>
     </Reveal>
@@ -151,6 +151,8 @@ type ButtonProps = {
   arrow?: boolean;
   /** Etiqueta accesible cuando el texto visible no basta por sí solo. */
   "aria-label"?: string;
+  /** CTA principal: el botón flotante de WhatsApp se retira mientras se ve. */
+  cta?: boolean;
 };
 
 /**
@@ -164,8 +166,10 @@ export function Button({
   className = "",
   external = false,
   arrow = true,
+  cta = false,
   ...rest
 }: ButtonProps) {
+  const ctaAttr = cta ? { "data-cta": "" } : {};
   const variants = {
     solid: "bg-orchid text-white hover:bg-orchid-deep",
     outline: "border border-bark/25 text-bark hover:border-bark/60 hover:bg-bark/[0.04]",
@@ -174,8 +178,8 @@ export function Button({
   } as const;
 
   const classes = [
-    "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-7",
-    "font-sans text-[0.82rem] font-medium uppercase tracking-[0.16em]",
+    "press group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full px-7",
+    "font-sans text-label font-medium uppercase tracking-[0.16em]",
     "transition-colors duration-300 ease-out cursor-pointer",
     variants[variant],
     className,
@@ -192,14 +196,14 @@ export function Button({
 
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...rest}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...ctaAttr} {...rest}>
         {inner}
       </a>
     );
   }
 
   return (
-    <Link href={href} className={classes} {...rest}>
+    <Link href={href} className={classes} {...ctaAttr} {...rest}>
       {inner}
     </Link>
   );

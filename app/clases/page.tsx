@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Container, Eyebrow, IndexNumber, Section, SectionHeading, Button, TextLink } from "@/components/ui";
 import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
-import { Garland } from "@/components/motifs";
+import { Garland, Pines } from "@/components/motifs";
 import { Price } from "@/components/price";
-import { ArcMark } from "@/components/icons";
+import { ArcMark, ArrowIcon } from "@/components/icons";
 import { classes, formats, mensajeOnline, modalidades, pago, rates } from "@/lib/content";
-import { precio, promoNavidadActiva, promoNavidadEtiqueta } from "@/lib/promo";
+import { precio, promoNavidadActiva, promoNavidadEtiqueta, soles, temporadaNavidenaActiva } from "@/lib/promo";
 import { contact, site, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -16,17 +16,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/clases" },
 };
 
-/**
- * La promo de temporada se evalúa en el servidor: la página se regenera como
- * mucho cada minuto, así que pasada `promoNavidad.hasta` vuelve sola a los
- * precios normales sin otro despliegue.
- */
-export const revalidate = 60;
-
 const tones = ["leaf", "orchid", "dusk", "sand"] as const;
 
 export default function ClassesPage() {
   const promo = promoNavidadActiva();
+  const temporada = temporadaNavidenaActiva();
 
   return (
     <>
@@ -91,7 +85,7 @@ export default function ClassesPage() {
                     <Reveal className="flex items-center gap-4">
                       <IndexNumber>{klass.index}</IndexNumber>
                       <span aria-hidden className="h-px w-10 bg-leaf/50" />
-                      <span className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
+                      <span className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                         {klass.duration}
                       </span>
                     </Reveal>
@@ -131,7 +125,7 @@ export default function ClassesPage() {
                     </ul>
 
                     <Reveal delay={480} className="mt-7">
-                      <p className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.2em] text-bark-soft">
+                      <p className="font-sans text-label font-medium uppercase tracking-[0.16em] text-bark-soft">
                         Nivel · {klass.level}
                       </p>
                     </Reveal>
@@ -145,9 +139,12 @@ export default function ClassesPage() {
 
       {/* ══ DOS LUGARES ═══════════════════════════════════════════════════
           Presencial y online no son dos servicios: es la misma práctica en dos
-          lugares. Índice numerado corto, como los pasos de /contacto. */}
-      <Section tone="veil">
+          lugares. Índice numerado corto, como los pasos de /contacto. Sobre
+          papel con un filete arriba: la banda tintada siguiente cambia de tono
+          en temporada y dos bandas verdes seguidas se fundirían en una. */}
+      <Section tone="sand" className="!pt-0">
         <Container size="wide">
+          <Rule className="mb-20 sm:mb-28" />
           <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
             <div className="lg:col-span-4">
               <SectionHeading
@@ -169,7 +166,7 @@ export default function ClassesPage() {
                   <Reveal delay={index * 90 + 70} className="pt-8">
                     <IndexNumber>{modalidad.index}</IndexNumber>
                     <h3 className="mt-5 text-title font-light">{modalidad.titulo}</h3>
-                    <p className="mt-3 font-sans text-[0.66rem] font-medium uppercase tracking-[0.2em] text-leaf-deep">
+                    <p className="mt-3 font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                       {modalidad.lugar}
                     </p>
                     <p className="mt-5 max-w-[42ch] leading-relaxed text-bark-soft">
@@ -189,7 +186,7 @@ export default function ClassesPage() {
       </Section>
 
       {/* ══ GRUPAL vs PRIVADA ═════════════════════════════════════════════ */}
-      <Section tone="deep">
+      <Section tone={temporada ? "veil" : "deep"}>
         <Container size="wide">
           <SectionHeading
             eyebrow="Cómo practicar"
@@ -215,7 +212,7 @@ export default function ClassesPage() {
                 as="article"
                 className="flex flex-col rounded-[1.75rem] border border-leaf/35 bg-sand-veil p-8 sm:p-10"
               >
-                <p className="font-sans text-[0.66rem] font-medium uppercase tracking-[0.22em] text-leaf-deep">
+                <p className="font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
                   {format.subtitle}
                 </p>
                 <h3 className="mt-4 text-title font-light">{format.name}</h3>
@@ -240,7 +237,7 @@ export default function ClassesPage() {
                     drawDelay={index * 110 + 600}
                     className="text-3xl text-bark"
                   />
-                  <span className="font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-bark-soft">
+                  <span className="font-sans text-label font-medium uppercase tracking-[0.16em] text-bark-soft">
                     {format.priceNote}
                   </span>
                 </div>
@@ -255,6 +252,12 @@ export default function ClassesPage() {
           En temporada, una guirnalda de una línea cuelga sobre la sección.
           `isolate`: el `-z-10` queda sobre el fondo de la banda, bajo el texto. */}
       <Section tone="sand" id="tarifas" className="relative isolate overflow-hidden">
+        {temporada && (
+          <Pines
+            delay={300}
+            className="absolute -right-14 bottom-0 -z-10 h-[14rem] w-[12rem] text-leaf/[0.13] lg:right-auto lg:left-4 lg:h-[24rem] lg:w-[20rem]"
+          />
+        )}
         {promo && (
           <div className="pointer-events-none absolute inset-x-0 top-8 -z-10 sm:top-12 lg:top-16">
             <Container size="wide">
@@ -285,33 +288,45 @@ export default function ClassesPage() {
                 </Eyebrow>
               )}
 
-              <dl>
+              {/* Cada tarifa es un enlace a WhatsApp con su mensaje: así el
+                  feedback táctil (`.press-row`: scale .98 y el filete que se
+                  enciende) responde a una acción real, no a una fila muerta. */}
+              <ul>
                 {rates.map((rate, index) => {
                   const { normal, promo: rebajado } = precio(rate.id, promo);
+                  const mensaje = `Hola Maylen, me interesa: ${rate.label} (${soles(rebajado ?? normal)}). ¿Cómo reservo?`;
                   return (
-                    <div key={rate.id}>
+                    <li key={rate.id}>
                       <Rule delay={index * 70} />
-                      <Reveal
-                        delay={index * 70 + 60}
-                        className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-6"
-                      >
-                        <div>
-                          <dt className="font-display text-xl font-light text-bark sm:text-2xl">
-                            {rate.label}
-                          </dt>
-                          <p className="mt-1 font-sans text-[0.68rem] font-medium uppercase tracking-[0.18em] text-leaf-deep">
-                            {modalidades[rate.modalidad].etiqueta} · {rate.detail}
-                          </p>
-                        </div>
-                        <dd className="text-2xl text-orchid-deep">
-                          <Price normal={normal} promo={rebajado} drawDelay={index * 70 + 700} />
-                        </dd>
+                      <Reveal delay={index * 70 + 60}>
+                        <a
+                          href={whatsappUrl(mensaje)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="press-row group flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-6"
+                        >
+                          <span>
+                            <span className="block font-display text-xl font-light text-bark transition-colors duration-300 group-hover:text-orchid-deep sm:text-2xl">
+                              {rate.label}
+                            </span>
+                            <span className="mt-1 block font-sans text-label font-medium uppercase tracking-[0.16em] text-leaf-deep">
+                              {modalidades[rate.modalidad].etiqueta} · {rate.detail}
+                            </span>
+                          </span>
+                          <span className="flex items-baseline gap-3 text-2xl text-orchid-deep">
+                            <Price normal={normal} promo={rebajado} drawDelay={index * 70 + 700} />
+                            <ArrowIcon className="h-4 w-4 shrink-0 self-center text-leaf transition-transform duration-300 ease-out group-hover:translate-x-1" />
+                            <span className="sr-only">(pedir por WhatsApp)</span>
+                          </span>
+                        </a>
                       </Reveal>
-                    </div>
+                    </li>
                   );
                 })}
-                <Rule delay={rates.length * 70} />
-              </dl>
+                <li aria-hidden>
+                  <Rule delay={rates.length * 70} />
+                </li>
+              </ul>
 
               <Reveal delay={rates.length * 70 + 100} className="mt-8 space-y-3">
                 <p className="max-w-[54ch] text-sm font-medium leading-relaxed text-bark">{pago}</p>
@@ -326,7 +341,7 @@ export default function ClassesPage() {
                 delay={rates.length * 70 + 180}
                 className="mt-10 flex flex-col items-start gap-x-8 gap-y-3 sm:flex-row sm:items-center"
               >
-                <Button href={whatsappUrl()} external>
+                <Button href={whatsappUrl()} external cta>
                   Reservar por WhatsApp
                 </Button>
                 <TextLink href={whatsappUrl(mensajeOnline)} external>

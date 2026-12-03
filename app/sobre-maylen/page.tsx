@@ -174,7 +174,7 @@ export default function AboutPage() {
                     delay={index * 70 + 60}
                     className="flex flex-col gap-1.5 py-7 sm:flex-row sm:gap-10"
                   >
-                    <span className="font-sans text-[0.7rem] font-medium uppercase tracking-[0.22em] text-orchid-deep sm:w-16 sm:shrink-0 sm:pt-2">
+                    <span className="font-sans text-label font-medium uppercase tracking-[0.16em] text-orchid-deep sm:w-16 sm:shrink-0 sm:pt-2">
                       {item.year}
                     </span>
                     <div className="min-w-0">
@@ -212,7 +212,7 @@ export default function AboutPage() {
             empezar.
           </Reveal>
           <Reveal delay={300} className="mt-11 flex flex-col items-center gap-3.5 sm:flex-row sm:justify-center">
-            <Button href="/contacto">Hablemos</Button>
+            <Button href="/contacto" cta>Hablemos</Button>
             <Button href="/clases" variant="light">
               Ver las clases
             </Button>

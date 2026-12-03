@@ -89,6 +89,7 @@ sus ratios de antes.
 | `azure-deep` | `#2F5F89` | Azul como texto | **6.09:1** sobre sand · AA |
 | `azure-veil` | `#E4EBF3` | Banda tintada azul | — |
 | `azure-light` | `#9FBFDD` | Azul sobre bark | **6.64:1** sobre bark · AA |
+| `gold` | `#C9A24A` | **Sólo Temporada navideña**: estrellas, puntos de luz, filetes decorativos | **Nunca texto** (no llega a AA sobre sand) |
 
 ### Reglas que no se rompen
 1. **`leaf` y `azure` planos nunca son texto pequeño** (3.75 y 4.01:1). Usa
@@ -103,6 +104,10 @@ sus ratios de antes.
 4. **El azul es el acento secundario, no un tercer protagonista.** Una banda
    `azure` por página (los horarios en Inicio, la ficha del taller). Si aparece en
    todas las secciones, deja de ser "la voz calmada" y se vuelve ruido.
+5. **`gold` existe sólo durante la Temporada navideña (§6e)** y nunca como
+   texto ni como relleno de botón: estrellas, los puntos de la guirnalda (que
+   alternan con orquídea), el filete de los copos y el punto de la ramita del
+   menú. Fuera de temporada no aparece en ninguna página.
 
 ---
 
@@ -116,9 +121,16 @@ autoalojadas por `next/font` — cero peticiones a Google en producción.
 | Hero | Cormorant 300 | `clamp(3rem, 1.2rem + 8.4vw, 7.5rem)`, `line-height: .92` |
 | Display | Cormorant 300 | `clamp(2.25rem, 1.1rem + 5vw, 4.5rem)` |
 | Title | Cormorant 300 | `clamp(1.75rem, 1.15rem + 2.6vw, 3rem)` |
-| Lead | Work Sans 300 | `clamp(1.125rem, 1.02rem + .45vw, 1.375rem)`, `lh 1.65` |
-| Cuerpo | Work Sans 400 | 16px, `lh 1.6` |
-| Etiqueta | Work Sans 500 | 11–13px, `uppercase`, `tracking .18–.26em` |
+| Lead | Work Sans 300 | `clamp(1.25rem, 1.14rem + .5vw, 1.5rem)`, `lh 1.65` |
+| Cuerpo | Work Sans 400 | **18px**, `lh 1.65` (`--text-base`) |
+| Secundario / notas | Work Sans 400 | **mínimo 16px** — `text-sm` está redefinido a 16px |
+| Etiqueta | Work Sans 500 | `text-label`: **13px en móvil → 14px en escritorio**, `uppercase`, `tracking .16em` |
+
+**Lectora de referencia: una persona mayor que lee en el celular.** Por eso el
+cuerpo va a 18px, ninguna nota baja de 16px (`text-xs` no se usa) y las
+etiquetas no bajan de 13px. El tracking de las etiquetas bajó de .18–.26em a
+.16em para que, más grandes, no se alarguen. No volver a tamaños arbitrarios
+tipo `text-[0.66rem]`: toda etiqueta es `text-label`.
 
 - Cormorant siempre en **300**. En negrita pierde toda la elegancia.
 - Las etiquetas (`Eyebrow`) siempre llevan el filete corto delante. Es el gesto
@@ -161,10 +173,21 @@ sobre el DOM vía IntersectionObserver. Sin estado de React, sin re-render.
   `non-scaling-stroke` (la guirnalda, el tachado), Chrome mide el trazo en
   pantalla y sale más largo que su `pathLength`: con el guion de 1 el final de
   la guirnalda quedaba sin dibujar a 1440px. La variante usa guion 2.
-- **`.breathe`** — el único bucle del sitio: los puntos de la guirnalda de
-  temporada respiran sólo con `opacity` (0.18 ↔ 0.55, 3.6s, escalonados 600ms).
-  Arranca cuando el padre se revela; con `reduced-motion` o sin JS queda quieto
-  en su estado final. No reutilizarlo fuera de un motivo de temporada.
+- **`.breathe`** — los puntos de la guirnalda de temporada respiran sólo con
+  `opacity` (0.7 → 0.2 → 0.7, 3.6s, escalonados 600ms) **tres veces y se
+  quedan quietos**: un bucle sin fin pasaría de los 5s que las guías permiten
+  sin control de pausa. Arranca cuando el padre se revela; con `reduced-motion`
+  o sin JS queda quieto en su estado final.
+- **Tacto (`.press`, `.press-row`).** Botones, CTAs y filas de tarifa responden
+  a `:active` a 0ms con `scale(.98)` y un filete que se enciende
+  (`orchid-light` alrededor del botón; el filete inferior de la fila en
+  orquídea), y sueltan con la duración del elemento. No depende de hover. Las
+  filas de tarifa son enlaces a WhatsApp con su propio mensaje: el feedback
+  responde a una acción real, nunca a una fila muerta.
+- **Menú móvil:** al abrir, los enlaces entran escalonados (70ms) con el gesto
+  wipe (`[data-menu-item]`); en temporada, una ramita de una línea se dibuja
+  arriba (`[data-menu-twig]`).
+- Nada de inclinación por giroscopio: `Depth` es sólo para cursor fino.
 
 - Easing: `cubic-bezier(.16, 1, .3, 1)` — sale rápido, aterriza lento.
 - Escalonado en incrementos de **60–90ms**. Más y se lee como una lista
@@ -216,6 +239,13 @@ Diseñado en sus propios términos, no reducido desde escritorio.
 - **Clases**: índice vertical con filetes en móvil; zigzag asimétrico a partir
   de `lg`.
 - Todos los objetivos táctiles ≥44px (verificado en el DOM, no a ojo).
+- **Botón flotante de WhatsApp** (`components/whatsapp-float.tsx`, `.wa-float`):
+  56px, sólo por debajo de `lg`, `bottom` con `env(safe-area-inset-bottom)`.
+  Aparece como un reveal (fade + 14px de asiento) cuando el hero salió por
+  arriba, y se retira mientras haya en pantalla un CTA principal — los marcados
+  con `data-cta` (`<Button cta>` o el atributo a mano en un `<a>`) — y en
+  `/contacto`. Oculto usa `visibility: hidden`: no se puede enfocar. Al añadir
+  un CTA principal de WhatsApp o contacto, marcarlo con `cta`.
 
 ---
 
@@ -259,7 +289,11 @@ npm run a11y      # contraste, objetivos táctiles, semántica
   a propósito, detecta el fallo y sale con error.
 - `scripts/shoot-sections.mjs <ruta> <ancho>` recorta sección por sección cuando
   hace falta detalle; `scripts/debug-motion.mjs` muestrea la transición en el
-  tiempo para comprobar que anima de verdad y no salta.
+  tiempo para comprobar que anima de verdad y no salta. Con `snow`
+  (`node scripts/debug-motion.mjs snow`) comprueba la Temporada navideña a 375 y
+  1440: que la nieve cae, se desmonta a los ~7s, no vuelve al recargar en la
+  misma sesión, que la estrella hace nevar con su espera de 8s, y que con
+  `reduced-motion` no hay nieve ni botón. Sale con código 1 si algo falla.
 
 ⚠️ **Siempre contra el servidor de producción, y comprobando que arranca.** En
 desarrollo Next dibuja su indicador encima del CTA del hero. Y si el puerto ya
@@ -291,9 +325,21 @@ de inscripción) y donde la orquídea de una línea aparece más presente.
 ## 6d. Dónde se practica — presencial y online
 
 **El sitio es de Maylen; Kusi Nuna es el lugar.** Sus clases presenciales son en
-el **Centro de Yoga Kusi Nuna — Alto Libertad, Cerro Colorado, Arequipa**
-(`contact.studio` / `contact.location` en `lib/site.ts`). Su WhatsApp sigue
-siendo el contacto principal en todo; el logo de Kusi Nuna acompaña, no firma.
+el **Centro de Yoga Kusi Nuna — Av. San Martín 207, Alto Libertad, Cerro
+Colorado, Arequipa** (`contact.studio` / `contact.location` en `lib/site.ts`,
+con `geo` -16.3822279, -71.5749257 en el JSON-LD). Su WhatsApp sigue siendo el
+contacto principal en todo; el logo de Kusi Nuna acompaña, no firma.
+
+- **Dirección pública** y botón **«Cómo llegar»** (búsqueda de Google Maps en
+  pestaña nueva, `contact.studio.mapsUrl`) en Contacto y en el pie. Sin iframe
+  de mapa.
+- **Logo de Kusi Nuna:** `KusiNunaMark` en la cabecera a 40px (móvil) / 44px
+  (escritorio) en `leaf-deep`, subido 1px para alinearse ópticamente con
+  «Maylen Aguedo»; `KusiNunaLogo` completo a 128px junto a la dirección en
+  Contacto; y en el hero de Inicio la línea «Clases en el Centro de Yoga Kusi
+  Nuna · y online» con la marca pequeña delante, estilo Eyebrow.
+- **Kusi Nuna tiene espejos.** Ninguna frase del sitio puede decir lo
+  contrario del local. (La regla de §1 «sin espejos» es sobre las fotos.)
 
 > Antes figuraba «Yanahuara, Arequipa» como **dato de ejemplo** del estudio
 > (`contact.neighbourhood`, marcado PLACEHOLDER). Ya no existe: el campo se
@@ -310,10 +356,43 @@ siendo el contacto principal en todo; el logo de Kusi Nuna acompaña, no firma.
 - Pago: «Se paga por Yape; te paso los datos por WhatsApp» (`pago`). El CTA
   sigue siendo WhatsApp; para online hay mensaje prellenado (`mensajeOnline`).
 
-## 6e. Temporadas
+## 6e. Temporada navideña
 
-Una promo de temporada es un **susurro sobre los precios, no una campaña**: sin
-banda, sin emojis, sin nieve, sin colores nuevos (nada de rojo).
+**Excepción acotada al MASTER.** Mientras `promoNavidad` esté `activo` y
+vigente, el sitio se permite lo que el resto del año no: el token `gold`, nieve,
+pinos y bandas en verde. Todo se enciende y se apaga con el mismo interruptor
+(`temporadaNavidenaActiva()` en `lib/promo.ts`, que es la vigencia de la
+promo). Sigue sin haber banda de oferta, emojis ni rojo.
+
+**Vencimiento en servidor:** `app/layout.tsx` exporta `revalidate = 60` y Next
+usa el más bajo entre layout y página, así que **todas** las rutas se regeneran
+como mucho cada minuto — la temporada toca el pie, el menú y la nieve, que
+viven en el layout. Pasada `hasta` (hora de Lima) todo vuelve solo. Como todo
+ISR, la primera visita tras el vencimiento puede recibir la copia anterior
+mientras se regenera; la nieve además comprueba `hasta` en el cliente.
+
+- **Nieve** (`components/snow.tsx`, cargado por `SnowLoader` con `import()`
+  dinámico: el chunk sólo se pide cuando va a nevar). Overlay `fixed`,
+  `pointer-events-none`, `aria-hidden`. Copos de una línea (seis brazos con
+  rama en V) en `sand-veil` sobre un filete `gold` tenue, para que se lean en
+  el papel claro. **24 en escritorio, 12 en móvil.** Caen ~5–6s con
+  `transform` (translateY + deriva + giro) y `opacity`, y el overlay se
+  desmonta a los 7s. **Una vez por sesión** (`sessionStorage`, en try/catch: si
+  falla, se da por vista). Con `prefers-reduced-motion`, nunca.
+- **Estrella** en el extremo de la guirnalda (`SnowStar`):
+  `<button aria-label="Hacer nevar">` de 44px; vuelve a nevar como mucho una vez
+  cada 8s y gira con un brillo `gold`. Con `reduced-motion` el botón no existe
+  (no puede nevar) y queda una estrella quieta y decorativa.
+- **Pinos** (`Pines`, `components/motifs.tsx`): dos siluetas de una línea, el
+  mismo idioma que la orquídea (trazo que escala, `pathLength`, `data-draw`),
+  como marca de agua — `leaf` al 13% sobre papel, `leaf-light` al 40% sobre
+  bark — en una esquina del hero de Inicio, de `#tarifas` y del pie. Cada una
+  de esas secciones lleva `isolate`. Nunca detrás de párrafos: en el pie, en
+  móvil van arriba a la derecha junto al logo porque abajo cruzaban el
+  copyright.
+- **Bandas:** la banda `sand-deep` de Inicio («Qué practicamos») y la de Clases
+  («Cómo practicar») pasan a `leaf-veil`. Por eso «Dos lugares» va sobre papel
+  con un filete arriba: dos bandas verdes seguidas se fundirían.
 
 - **Datos:** `promoNavidad` en `lib/content.ts` — `activo`, `hasta` (ISO con
   zona `-05:00`), `etiqueta`, `precios` (por `id` de tarifa; las demás no
@@ -330,8 +409,9 @@ banda, sin emojis, sin nieve, sin colores nuevos (nada de rojo).
 - **Etiqueta:** una sola `Eyebrow` en orquídea sobre la lista —
   «Navidad · hasta el 6 de enero» (la fecha sale de `hasta` con `Intl`).
 - **Guirnalda** (`Garland`, `components/motifs.tsx`): una línea en `leaf` al
-  16% que cuelga en seis caídas sobre `#tarifas`, con un punto que respira en
-  cada una. La sección lleva `isolate`.
+  16% que cuelga en seis caídas sobre `#tarifas`, con un punto de luz en cada
+  una que alterna `gold` y orquídea y respira tres veces. La estrella cierra
+  el extremo derecho. La sección lleva `isolate`.
 - **Aviso en Inicio:** la misma pastilla de una línea que el del taller, pero
   en verde de hoja (chip `leaf-deep`), para no duplicar el azul. Si conviven,
   el de temporada va primero y el del taller debajo (`mt-3`). Enlaza a
@@ -349,7 +429,11 @@ banda, sin emojis, sin nieve, sin colores nuevos (nada de rojo).
 - Motivos florales gruesos o stock: la orquídea y la mandala son línea fina, de
   fondo, en el idioma del arco. Nunca ilustración protagonista.
 - Emojis como iconos → SVG en línea (`components/icons.tsx`).
-- Promos de temporada como banda, con nieve, emojis o un color nuevo (§6e).
+- Promos de temporada como banda, con emojis o con rojo (§6e). La nieve, los
+  pinos y `gold` existen sólo dentro de la Temporada navideña y se apagan con
+  ella; fuera de §6e no se reutilizan.
+- `gold` como color de texto, o cualquier bucle de animación que dure más de
+  5s sin pausa.
 - Quitar el anillo de foco.
 - Animar `width`/`height` → sólo `transform`, `opacity`, `clip-path` y
   `stroke-dashoffset` (nunca el grosor del trazo).

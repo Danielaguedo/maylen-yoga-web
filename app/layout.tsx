@@ -3,7 +3,19 @@ import { Cormorant_Garamond, Work_Sans } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SnowLoader } from "@/components/snow-loader";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
+import { promoNavidad } from "@/lib/content";
+import { temporadaNavidenaActiva } from "@/lib/promo";
 import { contact, site } from "@/lib/site";
+
+/**
+ * La Temporada navideña (promo, nieve, pinos, `gold`) depende de la fecha y
+ * toca el layout (pie, menú, nieve), así que TODAS las rutas se regeneran como
+ * mucho cada minuto: pasada `promoNavidad.hasta`, el sitio vuelve solo a su
+ * estado normal. Next usa el `revalidate` más bajo entre layout y página.
+ */
+export const revalidate = 60;
 
 /* Display: alto contraste, elegante, con cursiva para los acentos. */
 const cormorant = Cormorant_Garamond({
@@ -88,6 +100,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const temporada = temporadaNavidenaActiva();
+
   return (
     <html
       lang="es-PE"
@@ -96,7 +110,7 @@ export default function RootLayout({
       <head>
         {/* Si el JS falla o está desactivado, el contenido se muestra igual. */}
         <noscript>
-          <style>{`[data-reveal]{opacity:1!important;clip-path:none!important;transform:none!important}[data-rule]{transform:scaleX(1)!important}[data-draw]{stroke-dashoffset:0!important}[data-arch-inner]{transform:scale(1)!important}.breathe{animation:none!important}`}</style>
+          <style>{`[data-reveal]{opacity:1!important;clip-path:none!important;transform:none!important}[data-rule]{transform:scaleX(1)!important}[data-draw]{stroke-dashoffset:0!important}[data-arch-inner]{transform:scale(1)!important}.breathe{animation:none!important}[data-snow-star]{display:none!important}`}</style>
         </noscript>
       </head>
       <body className="flex min-h-full flex-col bg-sand">
@@ -107,13 +121,16 @@ export default function RootLayout({
           Saltar al contenido
         </a>
 
-        <SiteHeader />
+        <SiteHeader temporada={temporada} />
 
         <main id="contenido" className="flex-1">
           {children}
         </main>
 
         <SiteFooter />
+
+        <WhatsAppFloat />
+        {temporada && <SnowLoader hasta={promoNavidad.hasta} />}
 
         {/* Datos estructurados: ayuda a que Maylen aparezca en búsquedas locales. */}
         <script
@@ -127,10 +144,17 @@ export default function RootLayout({
               url: site.url,
               address: {
                 "@type": "PostalAddress",
-                addressLocality: contact.studio.zone,
+                streetAddress: `${contact.studio.street}, Alto Libertad`,
+                addressLocality: contact.studio.district,
                 addressRegion: contact.studio.city,
                 addressCountry: "PE",
               },
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: contact.studio.geo.latitude,
+                longitude: contact.studio.geo.longitude,
+              },
+              hasMap: contact.studio.mapsUrl,
               telephone: contact.phoneDisplay,
               areaServed: [site.city, "Online"],
               knowsAbout: ["Acroyoga", "Pilates", "Vinyasa Yoga", "Yoga para principiantes"],
