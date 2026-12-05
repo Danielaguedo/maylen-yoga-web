@@ -163,6 +163,7 @@ export default function RootLayout({
               },
               hasMap: contact.studio.mapsUrl,
               telephone: contact.phoneDisplay,
+              ...(contact.email && { email: contact.email }),
               areaServed: [site.city, "Online"],
               sameAs: [contact.instagramUrl],
               knowsAbout: ["Acroyoga", "Pilates", "Vinyasa Yoga", "Yoga para principiantes"],

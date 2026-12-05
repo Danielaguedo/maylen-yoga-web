@@ -4,13 +4,13 @@ import { Reveal, Rule } from "@/components/reveal";
 import { PhotoSlot } from "@/components/photo-slot";
 import { Mandala } from "@/components/motifs";
 import { ArcMark } from "@/components/icons";
-import { principles, training } from "@/lib/content";
+import { mostrarFormacion, principles, training } from "@/lib/content";
 import { site, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Sobre Maylen",
   description:
-    "La historia, la formación y la filosofía de enseñanza de Maylen Aguedo, instructora de yoga y pilates en Arequipa, Perú.",
+    "La historia y la filosofía de enseñanza de Maylen Aguedo, instructora de yoga y pilates en Arequipa, Perú.",
   alternates: { canonical: "/sobre-maylen" },
 };
 
@@ -147,63 +147,66 @@ export default function AboutPage() {
         </Container>
       </Section>
 
-      {/* ══ FORMACIÓN ═════════════════════════════════════════════════════ */}
-      <Section tone="sand">
-        <Container size="wide">
-          <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-4">
-              <SectionHeading
-                eyebrow="Trayectoria"
-                title={
-                  <>
-                    Formación
-                    <br />
-                    <span className="italic text-orchid-deep">y camino</span>
-                  </>
-                }
-                lead="Nada de esto llegó de golpe. Éstos son los años que hay detrás de la clase de hoy."
-              />
-              <div className="mt-12 hidden lg:block">
-                <PhotoSlot
-                  caption="Un vuelo de acroyoga acompañado — horizontal 4:3"
-                  src="/fotos/formacion.webp"
-                  alt="Una practicante en vuelo sostenida por las manos de dos compañeros, sonriendo, en el parque"
-                  ratio="aspect-[4/3]"
-                  tone="sand"
-                  sizes="30vw"
+      {/* ══ FORMACIÓN ═════════════════════════════════════════════════════
+          Se enciende con `mostrarFormacion` (lib/content.ts). */}
+      {mostrarFormacion && (
+        <Section tone="sand">
+          <Container size="wide">
+            <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-4">
+                <SectionHeading
+                  eyebrow="Trayectoria"
+                  title={
+                    <>
+                      Formación
+                      <br />
+                      <span className="italic text-orchid-deep">y camino</span>
+                    </>
+                  }
+                  lead="Nada de esto llegó de golpe. Éstos son los años que hay detrás de la clase de hoy."
                 />
+                <div className="mt-12 hidden lg:block">
+                  <PhotoSlot
+                    caption="Un vuelo de acroyoga acompañado — horizontal 4:3"
+                    src="/fotos/formacion.webp"
+                    alt="Una practicante en vuelo sostenida por las manos de dos compañeros, sonriendo, en el parque"
+                    ratio="aspect-[4/3]"
+                    tone="sand"
+                    sizes="30vw"
+                  />
+                </div>
               </div>
-            </div>
 
-            <ol className="lg:col-span-7 lg:col-start-6">
-              {training.map((item, index) => (
-                <li key={item.year}>
-                  <Rule delay={index * 70} />
-                  <Reveal
-                    delay={index * 70 + 60}
-                    className="flex flex-col gap-1.5 py-7 sm:flex-row sm:gap-10"
-                  >
-                    <span className="font-sans text-label font-medium uppercase tracking-[0.16em] text-orchid-deep sm:w-16 sm:shrink-0 sm:pt-2">
-                      {item.year}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="font-display text-xl font-light text-bark sm:text-2xl">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-bark-soft">
-                        {item.detail}
-                      </p>
-                    </div>
-                  </Reveal>
+              <ol className="lg:col-span-7 lg:col-start-6">
+                {training.map((item, index) => (
+                  <li key={item.year}>
+                    <Rule delay={index * 70} />
+                    <Reveal
+                      delay={index * 70 + 60}
+                      className="flex flex-col gap-1.5 py-7 sm:flex-row sm:gap-10"
+                    >
+                      <span className="font-sans text-label font-medium uppercase tracking-[0.16em] text-orchid-deep sm:w-16 sm:shrink-0 sm:pt-2">
+                        {item.year}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-xl font-light text-bark sm:text-2xl">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-bark-soft">
+                          {item.detail}
+                        </p>
+                      </div>
+                    </Reveal>
+                  </li>
+                ))}
+                <li>
+                  <Rule delay={training.length * 70} />
                 </li>
-              ))}
-              <li>
-                <Rule delay={training.length * 70} />
-              </li>
-            </ol>
-          </div>
-        </Container>
-      </Section>
+              </ol>
+            </div>
+          </Container>
+        </Section>
+      )}
 
       {/* ══ CIERRE ════════════════════════════════════════════════════════ */}
       <Section tone="bark">

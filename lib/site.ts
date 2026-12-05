@@ -35,10 +35,10 @@ export const contact = {
   phoneHref: "+51992003726",
 
   /**
-   * Vacío mientras no exista el correo: con "" no se pinta ningún enlace
-   * `mailto:` (ni en Contacto ni en el pie). Basta con escribirlo aquí.
+   * Buzón en Zoho (dominio maylenyoga.com). Con "" no se pinta ningún enlace
+   * `mailto:` (ni en Contacto ni en el pie) y sale del JSON-LD.
    */
-  email: "" as string,
+  email: "maylen@maylenyoga.com" as string,
 
   instagramHandle: "@maylenaguedoflores",
   instagramUrl: "https://www.instagram.com/maylenaguedoflores/",

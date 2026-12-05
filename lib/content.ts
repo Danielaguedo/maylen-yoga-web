@@ -182,15 +182,18 @@ export const mensajeOnline =
   "Hola Maylen, quiero tomar una clase online en vivo por Google Meet. ¿Qué horarios tienes disponibles?";
 
 /**
- * ⚠ PLACEHOLDER — tarifas inventadas. Confirmar con Maylen antes de publicar.
  * Precios en soles, como número: la vista les pone «S/». Las rebajas de
- * temporada viven en `promoNavidad.precios`, no aquí.
+ * temporada viven en `promoNavidad.precios`, no aquí. El mensaje de WhatsApp
+ * de cada fila se arma con el precio vigente (app/clases/page.tsx).
+ *
+ * Confirmadas por Maylen: `privada`.
+ * ⚠ PLACEHOLDER — el resto siguen sin confirmar.
  */
 export const rates = [
   { id: "suelta", label: "Clase suelta", modalidad: "presencial", detail: "Grupal, sin compromiso", price: 35 },
   { id: "pack-4", label: "Pack de 4 clases", modalidad: "presencial", detail: "Válido un mes", price: 120 },
   { id: "pack-8", label: "Pack de 8 clases", modalidad: "presencial", detail: "Válido dos meses", price: 220 },
-  { id: "privada", label: "Sesión privada", modalidad: "presencial", detail: "Uno a uno, 60–75 min", price: 90 },
+  { id: "privada", label: "Sesión privada", modalidad: "presencial", detail: "Uno a uno, 60–75 min", price: 70 },
   { id: "online", label: "Clase online en vivo", modalidad: "online", detail: "Horario a tu elección", price: 50 },
 ] as const;
 
@@ -214,7 +217,7 @@ export const promoNavidad = {
   activo: true,
   hasta: "2027-01-06T23:59:59-05:00",
   etiqueta: "Navidad",
-  precios: { "pack-8": 180, privada: 60, online: 40 } as Partial<Record<RateId, number>>,
+  precios: { "pack-8": 180, privada: 50, online: 40 } as Partial<Record<RateId, number>>,
   /** Aviso de una línea en el hero de Inicio (enlaza a /clases#tarifas). */
   textoPromo: "Precios de temporada",
 } as const;
@@ -255,6 +258,13 @@ export const testimonials = [
     detail: "Yoga acrobático · 8 meses",
   },
 ] as const;
+
+/**
+ * Enseña u oculta la sección «Trayectoria» de /sobre-maylen. Apagada mientras
+ * `training` sea de ejemplo: con los certificados reales de Maylen, cambiar la
+ * lista de abajo y poner `true`.
+ */
+export const mostrarFormacion = false;
 
 /** ⚠ PLACEHOLDER — la formación real de Maylen debe reemplazar esta lista. */
 export const training = [
