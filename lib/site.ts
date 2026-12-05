@@ -38,7 +38,7 @@ export const contact = {
    * Buzón en Zoho (dominio maylenyoga.com). Con "" no se pinta ningún enlace
    * `mailto:` (ni en Contacto ni en el pie) y sale del JSON-LD.
    */
-  email: "maylen@maylenyoga.com" as string,
+  email: "maylen.aguedo@maylenyoga.com" as string,
 
   instagramHandle: "@maylenaguedoflores",
   instagramUrl: "https://www.instagram.com/maylenaguedoflores/",
