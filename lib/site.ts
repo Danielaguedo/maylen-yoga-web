@@ -16,8 +16,11 @@ export const site = {
   city: "Arequipa",
   country: "Perú",
 
-  /** Cambiar por el dominio real cuando se despliegue. */
-  url: "https://maylenaguedo.com", // PLACEHOLDER
+  /**
+   * Dominio canónico (Vercel). maylenyoga.com sin www redirige aquí con 308.
+   * Lo usan metadataBase, canonical, Open Graph, JSON-LD, sitemap y robots.
+   */
+  url: "https://www.maylenyoga.com",
 
   description:
     "Clases de yoga acrobático, pilates, vinyasa e iniciación en Arequipa o desde donde estés: grupos reducidos en el Centro de Yoga Kusi Nuna, sesiones privadas y clases online en vivo por Meet.",
